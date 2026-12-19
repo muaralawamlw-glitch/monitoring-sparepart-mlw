@@ -1210,6 +1210,40 @@
             return true;
         }
 
+        function deduplicatePartsByWo(parts) {
+            const map = new Map();
+            (Array.isArray(parts) ? parts : []).forEach(item => {
+                const woKey = String(item.wo || "").trim().toUpperCase();
+                const key = woKey || `ID_${item.id || Math.random()}`;
+                const existing = map.get(key);
+                if (!existing) {
+                    map.set(key, { ...item });
+                } else {
+                    const existingStatus = String(existing.sjStatus || existing.statusSheet || "").trim().toLowerCase();
+                    const nextStatus = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
+                    if (nextStatus === "ready" || nextStatus === "full") {
+                        existing.sjStatus = "ready";
+                        existing.statusSheet = item.statusSheet || "Full";
+                    } else if (!existingStatus) {
+                        existing.sjStatus = item.sjStatus || existing.sjStatus;
+                    }
+                    if (!existing.photo1 && item.photo1) existing.photo1 = item.photo1;
+                    if (!existing.photo2 && item.photo2) existing.photo2 = item.photo2;
+                    if ((!existing.location || existing.location === "MasterWO") && item.location) {
+                        existing.location = item.location;
+                    }
+                    if ((!existing.picAmbil || existing.picAmbil === "-") && (item.picAmbil || item.pic)) {
+                        existing.picAmbil = item.picAmbil || item.pic;
+                    }
+                    if (!existing.spbDate && item.spbDate) existing.spbDate = item.spbDate;
+                    if ((!existing.items || existing.items.length === 0) && Array.isArray(item.items) && item.items.length > 0) {
+                        existing.items = item.items;
+                    }
+                }
+            });
+            return Array.from(map.values());
+        }
+
         function renderWarehouseSpotlight(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
             const whRows = rows.filter(isPendingWarehouse);
@@ -1309,10 +1343,10 @@
                     }
 
                     if (Array.isArray(json.data) && json.data.length > 0) {
-                        return json.data;
+                        return deduplicatePartsByWo(json.data);
                     }
                     if (Array.isArray(json.masterWO) && json.masterWO.length > 0) {
-                        return json.masterWO.map(r => ({
+                        return deduplicatePartsByWo(json.masterWO.map(r => ({
                             wo: r.wo || "-",
                             typeTransaksi: r.typeTransaksi || "-",
                             poNumber: r.customer || "-",
@@ -1329,7 +1363,7 @@
                                 name: r.sn ? `SN: ${r.sn}` : (r.customer || "-"),
                                 qty: String(r.orderQty ?? "-")
                             }]
-                        }));
+                        })));
                     }
                 }
                 return [];
@@ -1340,17 +1374,24 @@
         }
 
         function updateStats(parts) {
-            const readyCount = parts.filter(
-                p => String(p.sjStatus || p.statusSheet || "").trim().toLowerCase() === "ready" ||
-                     String(p.statusSheet || "").trim().toLowerCase() === "full"
-            ).length;
-            const pendingCount = parts.filter(
-                p => String(p.sjStatus || p.statusSheet || "").trim().toLowerCase() === "pending"
-            ).length;
+            const uniqueParts = deduplicatePartsByWo(parts);
+            const readyWos = new Set();
+            const pendingWos = new Set();
 
-            document.getElementById("statTotalReady").innerText = readyCount;
-            document.getElementById("statPendingSJ").innerText = pendingCount;
-            renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : parts);
+            uniqueParts.forEach(p => {
+                const woKey = String(p.wo || "").trim().toUpperCase();
+                if (!woKey) return;
+                const statusLower = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
+                if (statusLower === "ready" || statusLower === "full") {
+                    readyWos.add(woKey);
+                } else if (statusLower === "pending") {
+                    pendingWos.add(woKey);
+                }
+            });
+
+            document.getElementById("statTotalReady").innerText = readyWos.size;
+            document.getElementById("statPendingSJ").innerText = pendingWos.size;
+            renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : uniqueParts);
         }
 
         async function renderParts() {
