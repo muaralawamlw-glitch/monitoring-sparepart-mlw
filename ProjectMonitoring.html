@@ -995,6 +995,10 @@
         let pendingWarehouseOnly = false;
         let cachedParts = [];
 
+        function normalizeWoKey(val) {
+            return String(val || "").replace(/\s+/g, "").trim().toUpperCase();
+        }
+
         function isValidImageSrc(val) {
             if (!val || typeof val !== "string") return false;
             const s = val.trim();
@@ -1041,7 +1045,7 @@
             const mapObj = {};
             if (!Array.isArray(rows)) return mapObj;
             rows.forEach(r => {
-                const woKey = String(r.wo || "").trim().toUpperCase();
+                const woKey = normalizeWoKey(r.wo);
                 if (!woKey) return;
                 if (!mapObj[woKey]) mapObj[woKey] = [];
                 mapObj[woKey].push({
@@ -1089,7 +1093,7 @@
         }
 
         function handleWoChange() {
-            const woInput = document.getElementById("inputWO").value.trim().toUpperCase();
+            const woInput = normalizeWoKey(document.getElementById("inputWO").value);
             const statusEl = document.getElementById("woMasterStatus");
             const typeSelect = document.getElementById("inputTypeTransaksi");
 
@@ -1204,11 +1208,11 @@
         function deduplicatePartsByWo(parts) {
             const map = new Map();
             (Array.isArray(parts) ? parts : []).forEach(item => {
-                const woKey = String(item.wo || "").trim().toUpperCase();
+                const woKey = normalizeWoKey(item.wo);
                 const key = woKey || `ID_${item.id || Math.random()}`;
                 const existing = map.get(key);
                 if (!existing) {
-                    map.set(key, { ...item });
+                    map.set(key, { ...item, items: Array.isArray(item.items) ? item.items.slice() : [] });
                 } else {
                     const existingStatus = String(existing.sjStatus || existing.statusSheet || "").trim().toLowerCase();
                     const nextStatus = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
@@ -1228,7 +1232,7 @@
                     }
                     if (!existing.spbDate && item.spbDate) existing.spbDate = item.spbDate;
                     if ((!existing.items || existing.items.length === 0) && Array.isArray(item.items) && item.items.length > 0) {
-                        existing.items = item.items;
+                        existing.items = item.items.slice();
                     }
                 }
             });
@@ -1241,7 +1245,7 @@
 
             rows.forEach(r => {
                 if (!isPendingWarehouse(r)) return;
-                const woKey = String(r.wo || "").trim().toUpperCase();
+                const woKey = normalizeWoKey(r.wo);
                 if (!woKey) return;
 
                 const ageNum = Number(r.aging);
@@ -1283,13 +1287,42 @@
             });
         }
 
+        function resolvePartsForCard(item) {
+            const woKey = normalizeWoKey(item.wo);
+            const rawItems = Array.isArray(item.items) ? item.items.filter(p => p && (p.partNumber || p.name || p.qty)) : [];
+            if (rawItems.length > 0) return rawItems;
+
+            const masterItems = woKey && Array.isArray(masterWoMap[woKey]) ? masterWoMap[woKey] : [];
+            if (masterItems.length > 0) return masterItems;
+
+            const pendingMatch = Array.isArray(masterPendingRows)
+                ? masterPendingRows.find(m => normalizeWoKey(m.wo) === woKey)
+                : null;
+            if (pendingMatch && Array.isArray(pendingMatch.items) && pendingMatch.items.length > 0) {
+                return pendingMatch.items;
+            }
+
+            if (Array.isArray(masterWoRowsRaw) && woKey) {
+                const matchedRows = masterWoRowsRaw
+                    .filter(r => normalizeWoKey(r.wo) === woKey)
+                    .map(r => ({
+                        partNumber: String(r.model || r.partNumber || "-").trim(),
+                        name: String(r.sn ? `SN: ${r.sn}` : (r.customer || r.name || woKey)).trim(),
+                        qty: String(r.orderQty ?? r.qty ?? "1")
+                    }));
+                if (matchedRows.length > 0) return matchedRows;
+            }
+
+            return [];
+        }
+
         function renderWarehouseSpotlight(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
             const whRows = rows.filter(isPendingWarehouse);
 
             const uniqueMap = new Map();
             whRows.forEach(function (it) {
-                const woKey = String(it.wo || "").trim().toUpperCase();
+                const woKey = normalizeWoKey(it.wo);
                 if (!woKey) return;
 
                 const currentAging = Number(it.aging);
@@ -1319,7 +1352,7 @@
             });
 
             const totalUnique = new Set(
-                rows.map(function (r) { return String(r.wo || "").trim().toUpperCase(); }).filter(Boolean)
+                rows.map(function (r) { return normalizeWoKey(r.wo); }).filter(Boolean)
             ).size || 1;
             const pct = Math.min(100, Math.round((uniqueItems.length / totalUnique) * 100));
 
@@ -1373,7 +1406,14 @@
                     }
 
                     if (Array.isArray(json.masterPending) && json.masterPending.length > 0) {
-                        masterPendingRows = json.masterPending;
+                        masterPendingRows = json.masterPending.map(item => {
+                            const woKey = normalizeWoKey(item.wo);
+                            const fallbackItems = Array.isArray(masterWoMap[woKey]) ? masterWoMap[woKey] : [];
+                            const items = (Array.isArray(item.items) && item.items.length > 0)
+                                ? item.items
+                                : fallbackItems;
+                            return { ...item, wo: woKey, items };
+                        });
                     } else if (masterWoRowsRaw.length > 0) {
                         masterPendingRows = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
                     } else {
@@ -1384,7 +1424,11 @@
                         ? json.data.slice()
                         : [];
 
-                    const deduped = deduplicatePartsByWo(baseParts);
+                    const deduped = deduplicatePartsByWo(baseParts).map(item => {
+                        const resolvedItems = resolvePartsForCard(item);
+                        return { ...item, items: resolvedItems };
+                    });
+
                     cachedParts = deduped;
                     return deduped;
                 }
@@ -1401,7 +1445,7 @@
             const pendingWos = new Set();
 
             uniqueParts.forEach(p => {
-                const woKey = String(p.wo || "").trim().toUpperCase();
+                const woKey = normalizeWoKey(p.wo);
                 if (!woKey) return;
                 const statusLower = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
                 if (statusLower === "ready" || statusLower === "full") {
@@ -1438,13 +1482,12 @@
                     : `<i class="fa-solid fa-triangle-exclamation"></i> Pending WareHouse/Belum ready`;
                 const cardClass = isReady ? "card" : "card pending-card";
 
-                const woKey = String(item.wo || "").trim().toUpperCase();
+                const woKey = normalizeWoKey(item.wo);
                 const masterItems = Array.isArray(masterWoMap[woKey]) ? masterWoMap[woKey] : [];
                 const fallbackType = masterItems[0] ? String(masterItems[0].typeTransaksi || "").trim() : "";
                 const typeTransaksiVal = String(item.typeTransaksi || fallbackType || "-").trim();
 
-                const rawPartList = Array.isArray(item.items) ? item.items : [];
-                const partList = rawPartList.length > 0 ? rawPartList : masterItems;
+                const partList = resolvePartsForCard(item);
 
                 const itemsTextForSearch = partList
                     .map(p => `${p.name || ""} ${p.partNumber || ""} ${p.qty || ""}`)
@@ -1535,18 +1578,25 @@
 
             let whCards = [];
             if (Array.isArray(masterPendingRows) && masterPendingRows.length > 0) {
-                whCards = masterPendingRows.map(item => ({
-                    wo: item.wo,
-                    poNumber: item.customer || "-",
-                    typeTransaksi: item.typeTransaksi || "-",
-                    spbDate: item.orderDate || "",
-                    sjStatus: "pending",
-                    statusSheet: "Pending",
-                    aging: item.aging ?? "",
-                    location: "MasterWO",
-                    picAmbil: item.pic || "-",
-                    tanggalAmbilWorkshop: "",
-                    items: Array.isArray(item.items) ? item.items : []
+                whCards = deduplicatePartsByWo(masterPendingRows.map(item => {
+                    const woKey = normalizeWoKey(item.wo);
+                    const cloudMatch = cachedParts.find(c => normalizeWoKey(c.wo) === woKey);
+                    return {
+                        wo: woKey,
+                        poNumber: item.customer || cloudMatch?.poNumber || "-",
+                        typeTransaksi: item.typeTransaksi || cloudMatch?.typeTransaksi || "-",
+                        spbDate: item.orderDate || cloudMatch?.spbDate || "",
+                        sjStatus: "pending",
+                        statusSheet: "Pending",
+                        aging: item.aging ?? "",
+                        remarks: item.remarks || "",
+                        location: cloudMatch?.location || "MasterWO",
+                        picAmbil: item.pic || cloudMatch?.picAmbil || "-",
+                        tanggalAmbilWorkshop: cloudMatch?.tanggalAmbilWorkshop || "",
+                        photo1: cloudMatch?.photo1 || "",
+                        photo2: cloudMatch?.photo2 || "",
+                        items: resolvePartsForCard({ ...item, wo: woKey })
+                    };
                 }));
             } else if (masterWoRowsRaw.length > 0) {
                 whCards = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
@@ -1645,7 +1695,7 @@
 
             const payloadDasar = {
                 id: Date.now(),
-                wo: document.getElementById("inputWO").value.trim().toUpperCase(),
+                wo: normalizeWoKey(document.getElementById("inputWO").value),
                 typeTransaksi: document.getElementById("inputTypeTransaksi").value.trim(),
                 poNumber: document.getElementById("inputPO").value.trim(),
                 spbDate: document.getElementById("inputSpbDate").value.trim(),
