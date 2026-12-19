@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Workshop Sparepart Monitoring System</title>
     <link rel="icon" type="image/png" sizes="32x32" href="./favicondua.png">
-    <link rel="apple-touch-icon" href="./favicon2.png">
+    <link rel="apple-touch-icon" href="./favicondua.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -87,9 +87,14 @@
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 12px;
-            margin-bottom: 25px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
         }
         .stat-box {
             background: rgba(255, 255, 255, 0.93);
@@ -98,19 +103,94 @@
             border-radius: 12px;
             text-align: center;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .stat-box.clickable {
+            cursor: pointer;
+            border-color: #f59e0b;
+        }
+        .stat-box.clickable:hover {
+            transform: translateY(-2px);
+            background: #fffbeb;
         }
         .stat-box i {
             font-size: 1.5rem;
             margin-bottom: 6px;
         }
         .stat-number {
-            font-size: 1.3rem;
+            font-size: 1.4rem;
             font-weight: bold;
         }
         .stat-label {
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             color: #475569;
+            font-weight: 600;
+        }
+
+        /* SPOTLIGHT PENDING WAREHOUSE */
+        .spotlight-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+            border-left: 6px solid #f59e0b;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        }
+        .spotlight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .spotlight-eyebrow {
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: #b45309;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .spotlight-title {
+            font-size: 1.05rem;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+        .wh-progress-track {
+            background: #e2e8f0;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+        .wh-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #ea580c);
+            transition: width 0.3s ease;
+        }
+        .wh-row {
+            padding: 7px 0;
+            border-bottom: 1px dashed #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            color: #334155;
+        }
+        .wh-row:last-child {
+            border-bottom: none;
+        }
+        .aging-pill {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            white-space: nowrap;
         }
 
         .menu-title {
@@ -290,7 +370,6 @@
             margin-top: 2px;
         }
 
-        /* LIST PART SATU BARIS BOLD: KIRI | TENGAH | KANAN */
         .part-items-box {
             margin-top: 12px;
             background: #f8fafc;
@@ -517,7 +596,6 @@
             border: 1px solid #cbd5e1;
         }
 
-        /* CHECKLIST SPAREPART OTOMATIS DARI MASTER WO */
         .dynamic-parts-section {
             background: #f8fafc;
             border: 1px solid #cbd5e1;
@@ -678,21 +756,43 @@
         <div id="homeView" class="page-view active">
             <div class="welcome-card">
                 <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
-                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart atau mengupdate SPB Date.</p>
+                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart, pantau Pending Warehouse, atau update SPB Date.</p>
             </div>
 
-            <!-- QUICK STATS -->
+            <!-- QUICK STATS (3 KARTU) -->
             <div class="stats-grid">
                 <div class="stat-box">
                     <i class="fa-solid fa-circle-check" style="color: #16a34a;"></i>
                     <div class="stat-number" id="statTotalReady">0</div>
                     <div class="stat-label">Total SPB Ready</div>
                 </div>
+                <div class="stat-box clickable" onclick="openPendingWarehouse()">
+                    <i class="fa-solid fa-warehouse" style="color: #d97706;"></i>
+                    <div class="stat-number" id="statPendingWH">0</div>
+                    <div class="stat-label">Pending Warehouse</div>
+                </div>
                 <div class="stat-box">
                     <i class="fa-solid fa-file-circle-exclamation" style="color: #dc2626;"></i>
                     <div class="stat-number" id="statPendingSJ">0</div>
-                    <div class="stat-label">SPB Pending</div>
+                    <div class="stat-label">Pending WS / Adm</div>
                 </div>
+            </div>
+
+            <!-- SPOTLIGHT PENDING WAREHOUSE -->
+            <div class="spotlight-card">
+                <div class="spotlight-header">
+                    <div>
+                        <div class="spotlight-eyebrow">Focus Monitor · Kolom R (STATUS) MasterWO</div>
+                        <h3 class="spotlight-title">Ringkasan Pending di Warehouse</h3>
+                    </div>
+                    <button type="button" class="btn-refresh" onclick="openPendingWarehouse()">
+                        <i class="fa-solid fa-filter"></i> Lihat Semua
+                    </button>
+                </div>
+                <div class="wh-progress-track">
+                    <div class="wh-progress-fill" id="whProgressBar"></div>
+                </div>
+                <div id="whSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending Warehouse...</div>
             </div>
 
             <div class="menu-title">Menu Utama System</div>
@@ -896,12 +996,12 @@
     </div>
 
     <script>
-        // MASUKKAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT DI SINI
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2pHNJEnVsuqxhlDWwXYYkKEyQHTFGP9D8Yaje_xOyXorSDjRBqKPpeB-ZJ-7VWNXN/exec";
 
         let uploadedPhoto1Base64 = "";
         let uploadedPhoto2Base64 = "";
         let masterWoMap = {};
+        let masterWoRowsRaw = [];
         let currentChecklistItems = [];
 
         function isValidImageSrc(val) {
@@ -944,6 +1044,26 @@
                 return parsed.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
             }
             return str;
+        }
+
+        function buildMasterWoMap(rows) {
+            const mapObj = {};
+            if (!Array.isArray(rows)) return mapObj;
+            rows.forEach(r => {
+                const woKey = String(r.wo || "").trim().toUpperCase();
+                if (!woKey) return;
+                if (!mapObj[woKey]) mapObj[woKey] = [];
+                mapObj[woKey].push({
+                    partNumber: String(r.partNumber || r.model || "-").trim(),
+                    name: String(r.name || r.customer || r.model || woKey).trim(),
+                    qty: String(r.orderQty ?? r.qty ?? "1"),
+                    typeTransaksi: String(r.typeTransaksi || "").trim(),
+                    statusSheet: String(r.statusSheet || "").trim(),
+                    aging: r.aging ?? "",
+                    remarks: String(r.remarks || "").trim()
+                });
+            });
+            return mapObj;
         }
 
         function populateMasterWoDatalist(mapObj) {
@@ -1000,20 +1120,15 @@
 
                 const firstType = String(matchedParts[0].typeTransaksi || "").trim().toLowerCase();
                 if (typeSelect) {
-                    if (firstType === "warranty") {
-                        typeSelect.value = "Warranty";
-                    } else if (firstType === "transaksi") {
-                        typeSelect.value = "Transaksi";
-                    }
+                    if (firstType === "warranty") typeSelect.value = "Warranty";
+                    else if (firstType === "transaksi") typeSelect.value = "Transaksi";
                 }
 
                 statusEl.innerHTML = `✅ Ditemukan <strong>${matchedParts.length} item</strong> sparepart untuk <strong>${escapeHtml(woInput)}</strong>. Silakan ceklis item yang sesuai.`;
                 renderChecklistUI();
             } else {
                 statusEl.innerHTML = `ℹ️ No. WO <strong>${escapeHtml(woInput)}</strong> belum ada di sheet <strong>MasterWO</strong>. Kamu bisa klik <strong>+ Tambah Part Lain</strong> jika perlu.`;
-                if (currentChecklistItems.length === 0) {
-                    renderChecklistUI();
-                }
+                if (currentChecklistItems.length === 0) renderChecklistUI();
             }
         }
 
@@ -1085,21 +1200,98 @@
             }
         }
 
+        function isPendingWarehouse(row) {
+            const statusR = String(row.statusSheet || row.sjStatus || "").trim().toLowerCase();
+            if (statusR !== "pending") return false;
+            const teks = `${row.remarks || ""} ${row.location || ""}`.toLowerCase();
+            if (teks.includes("workshop") || teks.includes("ws") || teks.includes("admin") || teks.includes("adm")) {
+                return false;
+            }
+            return true;
+        }
+
+        function renderWarehouseSpotlight(sourceRows) {
+            const rows = Array.isArray(sourceRows) ? sourceRows : [];
+            const total = rows.length || 1;
+            const whItems = rows.filter(isPendingWarehouse);
+            const pct = Math.min(100, Math.round((whItems.length / total) * 100));
+
+            const statWh = document.getElementById("statPendingWH");
+            if (statWh) statWh.innerText = whItems.length;
+
+            const bar = document.getElementById("whProgressBar");
+            if (bar) bar.style.width = `${pct}%`;
+
+            const listEl = document.getElementById("whSpotlightList");
+            if (!listEl) return;
+
+            if (whItems.length === 0) {
+                listEl.innerHTML = "Tidak ada item Pending Warehouse saat ini.";
+                return;
+            }
+
+            const topItems = whItems.slice(0, 5);
+            listEl.innerHTML = topItems.map(it => `
+                <div class="wh-row">
+                    <span><strong>WO ${escapeHtml(it.wo || "-")}</strong> · ${escapeHtml(it.customer || it.name || "-")}</span>
+                    <span class="aging-pill">Aging: ${escapeHtml(it.aging !== "" && it.aging != null ? it.aging : "-")} hr</span>
+                </div>
+            `).join("") + (whItems.length > 5
+                ? `<div style="margin-top:8px; font-size:0.78rem; color:#64748b;">+${whItems.length - 5} item Pending Warehouse lainnya.</div>`
+                : "");
+        }
+
+        function openPendingWarehouse() {
+            switchPage("searchView");
+            const inp = document.getElementById("searchInput");
+            if (inp) {
+                inp.value = "pending";
+                filterSpareparts();
+            }
+        }
+
         async function fetchPartsFromCloud() {
             if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "PASTE_URL_WEB_APP_KAMU_DI_SINI") {
                 console.warn("APPS_SCRIPT_URL belum diisi.");
                 return [];
             }
             try {
-                const res = await fetch(APPS_SCRIPT_URL);
+                const endpoint = `${APPS_SCRIPT_URL}${APPS_SCRIPT_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
+                const res = await fetch(endpoint);
                 const json = await res.json();
-                if (json.status === "ok") {
-                    if (json.masterWo && typeof json.masterWo === "object") {
+
+                if (json && (json.ok === true || json.status === "ok")) {
+                    if (Array.isArray(json.masterWO)) {
+                        masterWoRowsRaw = json.masterWO;
+                        masterWoMap = buildMasterWoMap(json.masterWO);
+                        populateMasterWoDatalist(masterWoMap);
+                    } else if (json.masterWo && typeof json.masterWo === "object") {
                         masterWoMap = json.masterWo;
                         populateMasterWoDatalist(masterWoMap);
                     }
-                    if (Array.isArray(json.data)) {
+
+                    if (Array.isArray(json.data) && json.data.length > 0) {
                         return json.data;
+                    }
+                    if (Array.isArray(json.masterWO) && json.masterWO.length > 0) {
+                        return json.masterWO.map(r => ({
+                            wo: r.wo || "-",
+                            typeTransaksi: r.typeTransaksi || "-",
+                            poNumber: r.customer || "-",
+                            spbDate: r.orderDate || "",
+                            sjStatus: String(r.statusSheet || "").toLowerCase() === "full" ? "ready" : "pending",
+                            statusSheet: r.statusSheet || "Pending",
+                            aging: r.aging ?? "",
+                            remarks: r.remarks || "",
+                            location: "MasterWO",
+                            picAmbil: r.pic || "-",
+                            tanggalAmbilWorkshop: "",
+                            items: [{
+                                partNumber: r.model || "-",
+                                name: r.sn ? `SN: ${r.sn}` : (r.customer || "-"),
+                                qty: String(r.orderQty ?? "-")
+                            }]
+                        }));
                     }
                 }
                 return [];
@@ -1111,14 +1303,16 @@
 
         function updateStats(parts) {
             const readyCount = parts.filter(
-                p => String(p.sjStatus || "").trim().toLowerCase() === "ready"
+                p => String(p.sjStatus || p.statusSheet || "").trim().toLowerCase() === "ready" ||
+                     String(p.statusSheet || "").trim().toLowerCase() === "full"
             ).length;
             const pendingCount = parts.filter(
-                p => String(p.sjStatus || "").trim().toLowerCase() === "pending"
+                p => String(p.sjStatus || p.statusSheet || "").trim().toLowerCase() === "pending"
             ).length;
 
             document.getElementById("statTotalReady").innerText = readyCount;
             document.getElementById("statPendingSJ").innerText = pendingCount;
+            renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : parts);
         }
 
         async function renderParts() {
@@ -1139,8 +1333,8 @@
             }
 
             parts.forEach(item => {
-                const statusLower = String(item.sjStatus || "").trim().toLowerCase();
-                const isReady = statusLower === "ready";
+                const statusLower = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
+                const isReady = statusLower === "ready" || statusLower === "full";
                 const badgeClass = isReady ? "sj-ready" : "sj-pending";
                 const badgeText = isReady
                     ? `<i class="fa-solid fa-circle-check"></i> Part Ready`
@@ -1158,9 +1352,10 @@
                     .map(p => `${p.name || ""} ${p.partNumber || ""} ${p.qty || ""}`)
                     .join(" ");
                 const formattedDate = formatSpbDate(item.spbDate);
-                const picVal = item.picAmbil || item.PIC || "-";
+                const picVal = item.picAmbil || item.PIC || item.pic || "-";
                 const tglAmbilVal = item.tanggalAmbilWorkshop || item.Date || "";
-                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location || ""}`.toLowerCase();
+                const statusTextSearch = isReady ? "ready full" : "pending warehouse";
+                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location || ""} ${statusTextSearch}`.toLowerCase();
 
                 const itemsHTML = partList.length > 0
                     ? partList.map((p, idx) => `
