@@ -1576,31 +1576,21 @@
             populateTypeTransaksiDropdowns();
             updateStats(parts);
 
-            let whCards = [];
-            if (Array.isArray(masterPendingRows) && masterPendingRows.length > 0) {
-                whCards = deduplicatePartsByWo(masterPendingRows.map(item => {
-                    const woKey = normalizeWoKey(item.wo);
-                    const cloudMatch = cachedParts.find(c => normalizeWoKey(c.wo) === woKey);
-                    return {
-                        wo: woKey,
-                        poNumber: item.customer || cloudMatch?.poNumber || "-",
-                        typeTransaksi: item.typeTransaksi || cloudMatch?.typeTransaksi || "-",
-                        spbDate: item.orderDate || cloudMatch?.spbDate || "",
-                        sjStatus: "pending",
-                        statusSheet: "Pending",
-                        aging: item.aging ?? "",
-                        remarks: item.remarks || "",
-                        location: cloudMatch?.location || "MasterWO",
-                        picAmbil: item.pic || cloudMatch?.picAmbil || "-",
-                        tanggalAmbilWorkshop: cloudMatch?.tanggalAmbilWorkshop || "",
-                        photo1: cloudMatch?.photo1 || "",
-                        photo2: cloudMatch?.photo2 || "",
-                        items: resolvePartsForCard({ ...item, wo: woKey })
-                    };
-                }));
-            } else if (masterWoRowsRaw.length > 0) {
-                whCards = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
-            }
+            const builtCards = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
+            const whCards = deduplicatePartsByWo(builtCards.map(item => {
+                const woKey = normalizeWoKey(item.wo);
+                const cloudMatch = cachedParts.find(c => normalizeWoKey(c.wo) === woKey);
+                return {
+                    ...item,
+                    poNumber: cloudMatch?.poNumber || item.poNumber || "-",
+                    location: cloudMatch?.location || "MasterWO",
+                    picAmbil: cloudMatch?.picAmbil || item.picAmbil || "-",
+                    tanggalAmbilWorkshop: cloudMatch?.tanggalAmbilWorkshop || "",
+                    photo1: cloudMatch?.photo1 || "",
+                    photo2: cloudMatch?.photo2 || "",
+                    items: resolvePartsForCard({ ...item, wo: woKey })
+                };
+            }));
 
             renderCardList(whCards);
             filterSpareparts();
