@@ -750,16 +750,13 @@
 
     <div class="container">
 
-        <!-- ==============================================
-             PAGE 1: HOME LANDING PAGE / INTERACTIVE MENU
-        ================================================== -->
+        <!-- PAGE 1: HOME LANDING PAGE -->
         <div id="homeView" class="page-view active">
             <div class="welcome-card">
                 <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
                 <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart, pantau Pending Warehouse, atau update SPB Date.</p>
             </div>
 
-            <!-- QUICK STATS (3 KARTU) -->
             <div class="stats-grid">
                 <div class="stat-box">
                     <i class="fa-solid fa-circle-check" style="color: #16a34a;"></i>
@@ -778,7 +775,6 @@
                 </div>
             </div>
 
-            <!-- SPOTLIGHT PENDING WAREHOUSE -->
             <div class="spotlight-card">
                 <div class="spotlight-header">
                     <div>
@@ -829,9 +825,7 @@
             </div>
         </div>
 
-        <!-- ==============================================
-             PAGE 2: PENCARIAN & KATALOG (VIEW MEKANIK)
-        ================================================== -->
+        <!-- PAGE 2: PENCARIAN & KATALOG -->
         <div id="searchView" class="page-view">
             <div class="top-actions">
                 <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
@@ -851,9 +845,7 @@
             <div class="no-results" id="noResults">Data sparepart atau No. Order tidak ditemukan.</div>
         </div>
 
-        <!-- ==============================================
-             PAGE 3: FORM INPUT DATA BARU (VIEW ADMIN)
-        ================================================== -->
+        <!-- PAGE 3: FORM INPUT DATA BARU -->
         <div id="inputView" class="page-view">
             <div class="top-actions">
                 <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
@@ -900,7 +892,6 @@
                         <input type="date" id="tanggalAmbilWorkshop">
                     </div>
 
-                    <!-- CHECKLIST SPAREPART OTOMATIS -->
                     <div class="dynamic-parts-section">
                         <div class="dynamic-parts-header">
                             <h4><i class="fa-solid fa-square-check"></i> Checklist Sparepart WO</h4>
@@ -923,7 +914,6 @@
                         <input type="text" id="inputLocation" placeholder="Contoh: RAK BIRU - TINGKAT 1 / ZONA C" required>
                     </div>
 
-                    <!-- UPLOAD 2 FOTO -->
                     <div class="photo-upload-grid">
                         <div class="photo-upload-box">
                             <div class="form-group" style="margin-bottom:0;">
@@ -951,9 +941,7 @@
             </div>
         </div>
 
-        <!-- ==============================================
-             PAGE 4: DENAH ZONA STAGING
-        ================================================== -->
+        <!-- PAGE 4: DENAH ZONA STAGING -->
         <div id="mapView" class="page-view">
             <div class="top-actions">
                 <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
@@ -1002,8 +990,10 @@
         let uploadedPhoto2Base64 = "";
         let masterWoMap = {};
         let masterWoRowsRaw = [];
+        let masterPendingRows = [];
         let currentChecklistItems = [];
         let pendingWarehouseOnly = false;
+        let cachedParts = [];
 
         function isValidImageSrc(val) {
             if (!val || typeof val !== "string") return false;
@@ -1245,6 +1235,54 @@
             return Array.from(map.values());
         }
 
+        function buildPendingWarehouseCardsFromMaster(sourceRows) {
+            const rows = Array.isArray(sourceRows) ? sourceRows : [];
+            const uniqueMap = new Map();
+
+            rows.forEach(r => {
+                if (!isPendingWarehouse(r)) return;
+                const woKey = String(r.wo || "").trim().toUpperCase();
+                if (!woKey) return;
+
+                const ageNum = Number(r.aging);
+                const validAge = Number.isFinite(ageNum) ? ageNum : null;
+                const itemLine = {
+                    partNumber: String(r.model || r.partNumber || "-").trim(),
+                    name: String(r.sn ? `SN: ${r.sn}` : (r.customer || r.name || woKey)).trim(),
+                    qty: String(r.orderQty ?? r.qty ?? "1")
+                };
+
+                if (!uniqueMap.has(woKey)) {
+                    uniqueMap.set(woKey, {
+                        wo: woKey,
+                        poNumber: r.customer || "-",
+                        typeTransaksi: r.typeTransaksi || "-",
+                        spbDate: r.orderDate || "",
+                        sjStatus: "pending",
+                        statusSheet: "Pending",
+                        aging: validAge,
+                        remarks: r.remarks || "",
+                        location: "MasterWO",
+                        picAmbil: r.pic || "-",
+                        tanggalAmbilWorkshop: "",
+                        items: [itemLine]
+                    });
+                } else {
+                    const existing = uniqueMap.get(woKey);
+                    if (validAge !== null) {
+                        existing.aging = existing.aging === null ? validAge : Math.max(existing.aging, validAge);
+                    }
+                    existing.items.push(itemLine);
+                }
+            });
+
+            return Array.from(uniqueMap.values()).sort((a, b) => {
+                const ageA = a.aging !== null && a.aging !== "" ? Number(a.aging) : -1;
+                const ageB = b.aging !== null && b.aging !== "" ? Number(b.aging) : -1;
+                return ageB - ageA;
+            });
+        }
+
         function renderWarehouseSpotlight(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
             const whRows = rows.filter(isPendingWarehouse);
@@ -1314,15 +1352,6 @@
                 : "");
         }
 
-        async function openPendingWarehouse() {
-            pendingWarehouseOnly = true;
-            switchPage("searchView", true);
-            const inp = document.getElementById("searchInput");
-            if (inp) inp.value = "";
-            await renderParts();
-            filterSpareparts();
-        }
-
         async function fetchPartsFromCloud() {
             if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "PASTE_URL_WEB_APP_KAMU_DI_SINI") {
                 console.warn("APPS_SCRIPT_URL belum diisi.");
@@ -1343,57 +1372,20 @@
                         populateMasterWoDatalist(masterWoMap);
                     }
 
-                    const baseParts = Array.isArray(json.data) && json.data.length > 0
-                        ? json.data
-                        : (Array.isArray(json.masterWO) ? json.masterWO.map(r => ({
-                            wo: r.wo || "-",
-                            typeTransaksi: r.typeTransaksi || "-",
-                            poNumber: r.customer || "-",
-                            spbDate: r.orderDate || "",
-                            sjStatus: String(r.statusSheet || "").toLowerCase() === "full" ? "ready" : "pending",
-                            statusSheet: r.statusSheet || "Pending",
-                            aging: r.aging ?? "",
-                            remarks: r.remarks || "",
-                            location: "MasterWO",
-                            picAmbil: r.pic || "-",
-                            tanggalAmbilWorkshop: "",
-                            items: [{
-                                partNumber: r.model || "-",
-                                name: r.sn ? `SN: ${r.sn}` : (r.customer || "-"),
-                                qty: String(r.orderQty ?? "-")
-                            }]
-                        })) : []);
-
-                    const deduped = deduplicatePartsByWo(baseParts);
-
-                    // Pastikan WO Pending dari MasterWO juga ikut muncul di katalog bila belum ada di DataSparepart
-                    if (Array.isArray(json.masterWO) && json.masterWO.length > 0) {
-                        const existingWos = new Set(deduped.map(p => String(p.wo || "").trim().toUpperCase()));
-                        const masterPendingMap = new Map();
-                        json.masterWO.forEach(r => {
-                            const woKey = String(r.wo || "").trim().toUpperCase();
-                            if (!woKey || existingWos.has(woKey)) return;
-                            if (String(r.statusSheet || "").trim().toLowerCase() !== "pending") return;
-                            if (!masterPendingMap.has(woKey)) {
-                                masterPendingMap.set(woKey, {
-                                    wo: woKey,
-                                    typeTransaksi: r.typeTransaksi || "-",
-                                    poNumber: r.customer || "-",
-                                    spbDate: r.orderDate || "",
-                                    sjStatus: "pending",
-                                    statusSheet: r.statusSheet || "Pending",
-                                    aging: r.aging ?? "",
-                                    remarks: r.remarks || "",
-                                    location: "MasterWO",
-                                    picAmbil: r.pic || "-",
-                                    tanggalAmbilWorkshop: "",
-                                    items: []
-                                });
-                            }
-                        });
-                        masterPendingMap.forEach(v => deduped.push(v));
+                    if (Array.isArray(json.masterPending) && json.masterPending.length > 0) {
+                        masterPendingRows = json.masterPending;
+                    } else if (masterWoRowsRaw.length > 0) {
+                        masterPendingRows = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
+                    } else {
+                        masterPendingRows = [];
                     }
 
+                    const baseParts = Array.isArray(json.data) && json.data.length > 0
+                        ? json.data.slice()
+                        : [];
+
+                    const deduped = deduplicatePartsByWo(baseParts);
+                    cachedParts = deduped;
                     return deduped;
                 }
                 return [];
@@ -1424,27 +1416,22 @@
             renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : uniqueParts);
         }
 
-        async function renderParts() {
+        function renderCardList(parts) {
             const listContainer = document.getElementById("sparepartList");
             const noResultsEl = document.getElementById("noResults");
             noResultsEl.style.display = "none";
-            listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
-
-            const parts = await fetchPartsFromCloud();
-            populateTypeTransaksiDropdowns();
             listContainer.innerHTML = "";
 
-            if (parts.length === 0) {
+            if (!Array.isArray(parts) || parts.length === 0) {
                 noResultsEl.style.display = "block";
-                noResultsEl.innerText = "Belum ada data sparepart di database terpusat.";
-                updateStats([]);
+                noResultsEl.innerText = "Data sparepart atau No. Order tidak ditemukan.";
                 return;
             }
 
             parts.forEach(item => {
                 const statusLower = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
                 const isReady = statusLower === "ready" || statusLower === "full";
-                const isPendingWhFlag = isPendingWarehouse(item) ? "1" : "0";
+                const isPendingWhFlag = (pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0";
                 const badgeClass = isReady ? "sj-ready" : "sj-pending";
                 const badgeText = isReady
                     ? `<i class="fa-solid fa-circle-check"></i> Part Ready`
@@ -1524,7 +1511,70 @@
                 `;
                 listContainer.insertAdjacentHTML("beforeend", cardHTML);
             });
+        }
 
+        async function openPendingWarehouse() {
+            pendingWarehouseOnly = true;
+            switchPage("searchView", true);
+
+            const inp = document.getElementById("searchInput");
+            if (inp) inp.value = "";
+            const typeSel = document.getElementById("filterTypeTransaksi");
+            if (typeSel) typeSel.value = "";
+
+            const listContainer = document.getElementById("sparepartList");
+            const noResultsEl = document.getElementById("noResults");
+            if (noResultsEl) noResultsEl.style.display = "none";
+            if (listContainer) {
+                listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Memuat daftar Pending Warehouse...</div>';
+            }
+
+            const parts = await fetchPartsFromCloud();
+            populateTypeTransaksiDropdowns();
+            updateStats(parts);
+
+            let whCards = [];
+            if (Array.isArray(masterPendingRows) && masterPendingRows.length > 0) {
+                whCards = masterPendingRows.map(item => ({
+                    wo: item.wo,
+                    poNumber: item.customer || "-",
+                    typeTransaksi: item.typeTransaksi || "-",
+                    spbDate: item.orderDate || "",
+                    sjStatus: "pending",
+                    statusSheet: "Pending",
+                    aging: item.aging ?? "",
+                    location: "MasterWO",
+                    picAmbil: item.pic || "-",
+                    tanggalAmbilWorkshop: "",
+                    items: Array.isArray(item.items) ? item.items : []
+                }));
+            } else if (masterWoRowsRaw.length > 0) {
+                whCards = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
+            }
+
+            renderCardList(whCards);
+            filterSpareparts();
+        }
+
+        async function renderParts() {
+            pendingWarehouseOnly = false;
+            const listContainer = document.getElementById("sparepartList");
+            const noResultsEl = document.getElementById("noResults");
+            noResultsEl.style.display = "none";
+            listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
+
+            const parts = await fetchPartsFromCloud();
+            populateTypeTransaksiDropdowns();
+
+            if (parts.length === 0) {
+                listContainer.innerHTML = "";
+                noResultsEl.style.display = "block";
+                noResultsEl.innerText = "Belum ada data sparepart di database terpusat.";
+                updateStats([]);
+                return;
+            }
+
+            renderCardList(parts);
             updateStats(parts);
             filterSpareparts();
         }
