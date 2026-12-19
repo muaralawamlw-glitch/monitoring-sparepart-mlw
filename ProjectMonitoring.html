@@ -839,7 +839,7 @@
             </div>
 
             <div class="search-box search-filter-bar">
-                <input type="text" id="searchInput" onkeyup="filterSpareparts()" placeholder="🔍 Ketik No. Order (WO), PO Number, SPB Date, atau Nama Part...">
+                <input type="text" id="searchInput" oninput="onSearchInput()" onkeyup="onSearchInput()" placeholder="🔍 Ketik No. Order (WO), PO Number, SPB Date, atau Nama Part...">
                 <select id="filterTypeTransaksi" onchange="filterSpareparts()">
                     <option value="">Semua Type Transaksi</option>
                     <option value="Warranty">Warranty</option>
@@ -1003,6 +1003,7 @@
         let masterWoMap = {};
         let masterWoRowsRaw = [];
         let currentChecklistItems = [];
+        let pendingWarehouseOnly = false;
 
         function isValidImageSrc(val) {
             if (!val || typeof val !== "string") return false;
@@ -1313,13 +1314,13 @@
                 : "");
         }
 
-        function openPendingWarehouse() {
-            switchPage("searchView");
+        async function openPendingWarehouse() {
+            pendingWarehouseOnly = true;
+            switchPage("searchView", true);
             const inp = document.getElementById("searchInput");
-            if (inp) {
-                inp.value = "pending";
-                filterSpareparts();
-            }
+            if (inp) inp.value = "";
+            await renderParts();
+            filterSpareparts();
         }
 
         async function fetchPartsFromCloud() {
@@ -1342,11 +1343,9 @@
                         populateMasterWoDatalist(masterWoMap);
                     }
 
-                    if (Array.isArray(json.data) && json.data.length > 0) {
-                        return deduplicatePartsByWo(json.data);
-                    }
-                    if (Array.isArray(json.masterWO) && json.masterWO.length > 0) {
-                        return deduplicatePartsByWo(json.masterWO.map(r => ({
+                    const baseParts = Array.isArray(json.data) && json.data.length > 0
+                        ? json.data
+                        : (Array.isArray(json.masterWO) ? json.masterWO.map(r => ({
                             wo: r.wo || "-",
                             typeTransaksi: r.typeTransaksi || "-",
                             poNumber: r.customer || "-",
@@ -1363,8 +1362,39 @@
                                 name: r.sn ? `SN: ${r.sn}` : (r.customer || "-"),
                                 qty: String(r.orderQty ?? "-")
                             }]
-                        })));
+                        })) : []);
+
+                    const deduped = deduplicatePartsByWo(baseParts);
+
+                    // Pastikan WO Pending dari MasterWO juga ikut muncul di katalog bila belum ada di DataSparepart
+                    if (Array.isArray(json.masterWO) && json.masterWO.length > 0) {
+                        const existingWos = new Set(deduped.map(p => String(p.wo || "").trim().toUpperCase()));
+                        const masterPendingMap = new Map();
+                        json.masterWO.forEach(r => {
+                            const woKey = String(r.wo || "").trim().toUpperCase();
+                            if (!woKey || existingWos.has(woKey)) return;
+                            if (String(r.statusSheet || "").trim().toLowerCase() !== "pending") return;
+                            if (!masterPendingMap.has(woKey)) {
+                                masterPendingMap.set(woKey, {
+                                    wo: woKey,
+                                    typeTransaksi: r.typeTransaksi || "-",
+                                    poNumber: r.customer || "-",
+                                    spbDate: r.orderDate || "",
+                                    sjStatus: "pending",
+                                    statusSheet: r.statusSheet || "Pending",
+                                    aging: r.aging ?? "",
+                                    remarks: r.remarks || "",
+                                    location: "MasterWO",
+                                    picAmbil: r.pic || "-",
+                                    tanggalAmbilWorkshop: "",
+                                    items: []
+                                });
+                            }
+                        });
+                        masterPendingMap.forEach(v => deduped.push(v));
                     }
+
+                    return deduped;
                 }
                 return [];
             } catch (err) {
@@ -1414,6 +1444,7 @@
             parts.forEach(item => {
                 const statusLower = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
                 const isReady = statusLower === "ready" || statusLower === "full";
+                const isPendingWhFlag = isPendingWarehouse(item) ? "1" : "0";
                 const badgeClass = isReady ? "sj-ready" : "sj-pending";
                 const badgeText = isReady
                     ? `<i class="fa-solid fa-circle-check"></i> Part Ready`
@@ -1472,7 +1503,7 @@
                 ` : "";
 
                 const cardHTML = `
-                    <div class="${cardClass}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}">
+                    <div class="${cardClass}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${isPendingWhFlag}">
                         <div class="card-header">
                             <span class="po-badge"><i class="fa-solid fa-file-invoice"></i> PO: ${escapeHtml(item.poNumber || "-")}</span>
                             <span class="status-sj ${badgeClass}">${badgeText}</span>
@@ -1608,8 +1639,14 @@
             }
         }
 
+        function onSearchInput() {
+            const val = (document.getElementById("searchInput").value || "").trim();
+            if (val) pendingWarehouseOnly = false;
+            filterSpareparts();
+        }
+
         function filterSpareparts() {
-            const input = document.getElementById("searchInput").value.toLowerCase();
+            const input = (document.getElementById("searchInput").value || "").toLowerCase().trim();
             const typeFilter = (document.getElementById("filterTypeTransaksi").value || "").toLowerCase();
             const cards = document.getElementsByClassName("card");
             let visibleCount = 0;
@@ -1617,10 +1654,13 @@
             for (let i = 0; i < cards.length; i++) {
                 const searchData = cards[i].getAttribute("data-search") || "";
                 const cardType = cards[i].getAttribute("data-type") || "";
-                const matchText = searchData.includes(input);
-                const matchType = !typeFilter || cardType === typeFilter;
+                const isPendingWhCard = cards[i].getAttribute("data-pending-wh") === "1";
 
-                if (matchText && matchType) {
+                const matchText = !input || searchData.includes(input);
+                const matchType = !typeFilter || cardType === typeFilter;
+                const matchWh = !pendingWarehouseOnly || isPendingWhCard;
+
+                if (matchText && matchType && matchWh) {
                     cards[i].style.display = "";
                     visibleCount++;
                 } else {
@@ -1650,12 +1690,15 @@
             document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID");
         }
 
-        function switchPage(pageId) {
+        function switchPage(pageId, skipRender = false) {
+            if (pageId !== "searchView") {
+                pendingWarehouseOnly = false;
+            }
             const pages = document.querySelectorAll(".page-view");
             pages.forEach(page => page.classList.remove("active"));
             document.getElementById(pageId).classList.add("active");
             window.scrollTo(0, 0);
-            if (pageId === "searchView" || pageId === "homeView" || pageId === "inputView") {
+            if (!skipRender && (pageId === "searchView" || pageId === "homeView" || pageId === "inputView")) {
                 renderParts();
             }
         }
