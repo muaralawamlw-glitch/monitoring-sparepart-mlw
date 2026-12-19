@@ -1212,12 +1212,46 @@
 
         function renderWarehouseSpotlight(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
-            const total = rows.length || 1;
-            const whItems = rows.filter(isPendingWarehouse);
-            const pct = Math.min(100, Math.round((whItems.length / total) * 100));
+            const whRows = rows.filter(isPendingWarehouse);
+
+            const uniqueMap = new Map();
+            whRows.forEach(function (it) {
+                const woKey = String(it.wo || "").trim().toUpperCase();
+                if (!woKey) return;
+
+                const currentAging = Number(it.aging);
+                const existing = uniqueMap.get(woKey);
+
+                if (!existing) {
+                    uniqueMap.set(woKey, {
+                        wo: woKey,
+                        customer: it.customer || it.name || "-",
+                        aging: Number.isFinite(currentAging) ? currentAging : null,
+                        itemCount: 1
+                    });
+                } else {
+                    existing.itemCount += 1;
+                    if (Number.isFinite(currentAging)) {
+                        existing.aging = existing.aging === null
+                            ? currentAging
+                            : Math.max(existing.aging, currentAging);
+                    }
+                }
+            });
+
+            const uniqueItems = Array.from(uniqueMap.values()).sort(function (a, b) {
+                const ageA = a.aging !== null ? a.aging : -1;
+                const ageB = b.aging !== null ? b.aging : -1;
+                return ageB - ageA;
+            });
+
+            const totalUnique = new Set(
+                rows.map(function (r) { return String(r.wo || "").trim().toUpperCase(); }).filter(Boolean)
+            ).size || 1;
+            const pct = Math.min(100, Math.round((uniqueItems.length / totalUnique) * 100));
 
             const statWh = document.getElementById("statPendingWH");
-            if (statWh) statWh.innerText = whItems.length;
+            if (statWh) statWh.innerText = uniqueItems.length;
 
             const bar = document.getElementById("whProgressBar");
             if (bar) bar.style.width = `${pct}%`;
@@ -1225,19 +1259,23 @@
             const listEl = document.getElementById("whSpotlightList");
             if (!listEl) return;
 
-            if (whItems.length === 0) {
+            if (uniqueItems.length === 0) {
                 listEl.innerHTML = "Tidak ada item Pending Warehouse saat ini.";
                 return;
             }
 
-            const topItems = whItems.slice(0, 5);
-            listEl.innerHTML = topItems.map(it => `
-                <div class="wh-row">
-                    <span><strong>WO ${escapeHtml(it.wo || "-")}</strong> · ${escapeHtml(it.customer || it.name || "-")}</span>
-                    <span class="aging-pill">Aging: ${escapeHtml(it.aging !== "" && it.aging != null ? it.aging : "-")} hr</span>
-                </div>
-            `).join("") + (whItems.length > 5
-                ? `<div style="margin-top:8px; font-size:0.78rem; color:#64748b;">+${whItems.length - 5} item Pending Warehouse lainnya.</div>`
+            const topItems = uniqueItems.slice(0, 5);
+            listEl.innerHTML = topItems.map(function (it) {
+                const agingText = it.aging !== null ? `${it.aging} hr` : "- hr";
+                const countLabel = it.itemCount > 1 ? ` (${it.itemCount} line)` : "";
+                return `
+                    <div class="wh-row">
+                        <span><strong>WO ${escapeHtml(it.wo)}</strong> · ${escapeHtml(it.customer)}${escapeHtml(countLabel)}</span>
+                        <span class="aging-pill">Aging: ${escapeHtml(agingText)}</span>
+                    </div>
+                `;
+            }).join("") + (uniqueItems.length > 5
+                ? `<div style="margin-top:8px; font-size:0.78rem; color:#64748b;">+${uniqueItems.length - 5} WO Pending Warehouse lainnya.</div>`
                 : "");
         }
 
