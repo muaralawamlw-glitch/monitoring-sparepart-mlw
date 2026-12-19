@@ -1054,8 +1054,8 @@
                 if (!woKey) return;
                 if (!mapObj[woKey]) mapObj[woKey] = [];
                 mapObj[woKey].push({
-                    partNumber: String(r.partNumber || r.model || "-").trim(),
-                    name: String(r.name || r.customer || r.model || woKey).trim(),
+                    partNumber: String(r.model || r.partNumber || "-").trim(),
+                    name: String(r.sn ? `SN: ${r.sn}` : (r.customer || r.name || woKey)).trim(),
                     qty: String(r.orderQty ?? r.qty ?? "1"),
                     typeTransaksi: String(r.typeTransaksi || "").trim(),
                     statusSheet: String(r.statusSheet || "").trim(),
@@ -1342,12 +1342,13 @@
                 const cardClass = isReady ? "card" : "card pending-card";
 
                 const woKey = String(item.wo || "").trim().toUpperCase();
-                const fallbackType = (masterWoMap[woKey] && masterWoMap[woKey][0])
-                    ? String(masterWoMap[woKey][0].typeTransaksi || "").trim()
-                    : "";
+                const masterItems = Array.isArray(masterWoMap[woKey]) ? masterWoMap[woKey] : [];
+                const fallbackType = masterItems[0] ? String(masterItems[0].typeTransaksi || "").trim() : "";
                 const typeTransaksiVal = String(item.typeTransaksi || fallbackType || "-").trim();
 
-                const partList = Array.isArray(item.items) ? item.items : [];
+                const rawPartList = Array.isArray(item.items) ? item.items : [];
+                const partList = rawPartList.length > 0 ? rawPartList : masterItems;
+
                 const itemsTextForSearch = partList
                     .map(p => `${p.name || ""} ${p.partNumber || ""} ${p.qty || ""}`)
                     .join(" ");
