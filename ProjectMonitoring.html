@@ -213,6 +213,56 @@
             border-radius: 6px;
         }
 
+        .btn-edit-wo {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-edit-wo:hover { background: #fde68a; }
+
+        .edit-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .edit-modal.active { display: flex; }
+        .edit-modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+        }
+        .edit-part-check {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.84rem;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+
         .menu-title {
             font-size: 1rem;
             font-weight: bold;
@@ -531,6 +581,51 @@
         </div>
     </div>
 
+    <div id="editWoModal" class="edit-modal" onclick="closeEditWoModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <div class="lightbox-header">
+                <span id="editModalTitle">Edit Sparepart WO</span>
+                <button type="button" class="lightbox-close" onclick="closeEditWoModal()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <form id="editWoForm" onsubmit="submitEditWo(event)">
+                <input type="hidden" id="editWoKey">
+                <div class="form-group">
+                    <label>Status SPB / Sparepart</label>
+                    <select id="editStatus">
+                        <option value="ready">Ready (Semua Part Sudah Lengkap)</option>
+                        <option value="pending">Pending (Masih Ada Part Kurang)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Lokasi Physical</label>
+                    <input type="text" id="editLocation" required>
+                </div>
+                <div class="form-group">
+                    <label>PIC</label>
+                    <input type="text" id="editPic">
+                </div>
+                <div class="form-group">
+                    <label>Date take to Workshop</label>
+                    <input type="date" id="editTanggalAmbil">
+                </div>
+                <div class="form-group">
+                    <label>Checklist Part Kurang (Centang = Sudah Ready / Tidak Kurang)</label>
+                    <div id="editMissingChecklist"></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-mini" onclick="markAllEditPartsReady()">
+                        <i class="fa-solid fa-check-double"></i> Tandai Semua Ready
+                    </button>
+                    <button type="submit" class="btn-submit" style="flex:1;">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
         <div class="lightbox-content" onclick="event.stopPropagation()">
             <div class="lightbox-header"><span id="lightboxTitle">Preview Foto</span><button type="button" class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> Tutup</button></div>
@@ -810,9 +905,11 @@
 
                 return `
                     <div class="wh-row" style="flex-direction:column; align-items:flex-start;">
-                        <div style="width:100%; display:flex; justify-content:space-between; gap:8px;">
+                        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                             <span><strong>WO ${escapeHtml(item.wo)}</strong> · PO: ${escapeHtml(item.poNumber || "-")} · PIC: ${escapeHtml(item.pic || "-")}</span>
-                            <span class="aging-pill" style="background:#fee2e2; color:#991b1b;">${escapeHtml(item.status || "Pending")}</span>
+                            <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo)}')">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
+                            </button>
                         </div>
                         ${tagsHtml}
                     </div>
@@ -934,7 +1031,12 @@
                     <div class="card ${isReady ? "" : "pending-card"}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
                         <div class="card-header">
                             <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
-                            <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : (pendingAdmOnly ? "Pending WS / Adm" : "Pending Warehouse")}</span>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : (pendingAdmOnly ? "Pending WS / Adm" : "Pending Warehouse")}</span>
+                                <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
+                                </button>
+                            </div>
                         </div>
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
                         <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
@@ -951,6 +1053,137 @@
                 `);
             });
         }
+
+        function openEditWoModal(woKey) {
+            const key = normalizeWoKey(woKey);
+            const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
+            const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
+
+            document.getElementById("editWoKey").value = key;
+            document.getElementById("editModalTitle").innerText = `Edit Sparepart · WO ${key}`;
+            document.getElementById("editLocation").value = spItem.location || "";
+            document.getElementById("editPic").value = spItem.picAmbil || spItem.pic || admItem.pic || "";
+            document.getElementById("editTanggalAmbil").value = (spItem.tanggalAmbilWorkshop || "").slice(0, 10);
+
+            const missingList = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
+                ? admItem.missingItems
+                : (Array.isArray(spItem.missingItems) ? spItem.missingItems : []);
+
+            const box = document.getElementById("editMissingChecklist");
+            if (!missingList.length) {
+                box.innerHTML = '<div class="checklist-empty">Tidak ada catatan part kurang. Pilih <strong>Ready</strong> untuk menandai WO selesai.</div>';
+                document.getElementById("editStatus").value = "ready";
+            } else {
+                document.getElementById("editStatus").value = "pending";
+                box.innerHTML = missingList.map((m, i) => `
+                    <label class="edit-part-check">
+                        <span style="display:flex; align-items:center; gap:8px;">
+                            <input type="checkbox" class="edit-miss-cb" data-idx="${i}" onchange="syncStatusFromEditChecklist()">
+                            <strong>${escapeHtml(m.partNumber || "-")}</strong> · ${escapeHtml(m.name || "-")}
+                        </span>
+                        <span class="aging-pill">Kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))}</span>
+                    </label>
+                `).join("");
+            }
+
+            document.getElementById("editWoModal").classList.add("active");
+        }
+
+        function closeEditWoModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById("editWoModal").classList.remove("active");
+        }
+
+        function syncStatusFromEditChecklist() {
+            const cbs = Array.from(document.querySelectorAll(".edit-miss-cb"));
+            if (!cbs.length) return;
+            const allChecked = cbs.every(cb => cb.checked);
+            document.getElementById("editStatus").value = allChecked ? "ready" : "pending";
+        }
+
+        function markAllEditPartsReady() {
+            document.querySelectorAll(".edit-miss-cb").forEach(cb => { cb.checked = true; });
+            document.getElementById("editStatus").value = "ready";
+        }
+
+        async function submitEditWo(event) {
+            event.preventDefault();
+            const key = normalizeWoKey(document.getElementById("editWoKey").value);
+            const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
+            const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
+            const baseMissing = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
+                ? admItem.missingItems
+                : (Array.isArray(spItem.missingItems) ? spItem.missingItems : []);
+
+            const cbs = Array.from(document.querySelectorAll(".edit-miss-cb"));
+            const remainingMissing = cbs.length > 0
+                ? baseMissing.filter((_, i) => !(cbs[i] && cbs[i].checked))
+                : [];
+
+            let nextStatus = document.getElementById("editStatus").value;
+            if (remainingMissing.length === 0 && nextStatus === "ready") {
+                nextStatus = "ready";
+            } else if (remainingMissing.length > 0) {
+                nextStatus = "pending";
+            }
+
+            const existingItems = Array.isArray(spItem.items) ? spItem.items.slice() : [];
+            const newlyReadyItems = cbs.length > 0
+                ? baseMissing.filter((_, i) => cbs[i] && cbs[i].checked).map(m => ({
+                    partNumber: m.partNumber || "-",
+                    name: m.name || "-",
+                    qty: String(m.lackQty ?? m.orderQty ?? 1)
+                }))
+                : [];
+
+            const mergedItems = existingItems.concat(newlyReadyItems);
+
+            const payload = {
+                action: "update_wo",
+                wo: key,
+                sjStatus: nextStatus,
+                location: document.getElementById("editLocation").value.trim(),
+                picAmbil: document.getElementById("editPic").value.trim(),
+                tanggalAmbilWorkshop: document.getElementById("editTanggalAmbil").value,
+                items: mergedItems,
+                missingItems: remainingMissing,
+                isPartial: remainingMissing.length > 0
+            };
+
+            await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            cachedPendingAdmList = cachedPendingAdmList
+                .map(x => {
+                    if (normalizeWoKey(x.wo) !== key) return x;
+                    return { ...x, status: nextStatus, missingItems: remainingMissing };
+                })
+                .filter(x => nextStatus !== "ready" || x.missingItems.length > 0);
+
+            cachedParts = cachedParts.map(p => {
+                if (normalizeWoKey(p.wo) !== key) return p;
+                return {
+                    ...p,
+                    sjStatus: nextStatus,
+                    location: payload.location,
+                    picAmbil: payload.picAmbil,
+                    tanggalAmbilWorkshop: payload.tanggalAmbilWorkshop,
+                    items: mergedItems,
+                    missingItems: remainingMissing
+                };
+            });
+
+            closeEditWoModal();
+            updateStats(cachedParts);
+            renderCardList(cachedParts);
+            filterSpareparts();
+            alert(`WO ${key} diperbarui menjadi ${nextStatus.toUpperCase()}.`);
+        }
+
         async function openPendingWarehouse() {
             pendingAdmOnly = false;
             pendingWarehouseOnly = true;
