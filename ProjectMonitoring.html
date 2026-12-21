@@ -140,9 +140,12 @@
             backdrop-filter: blur(6px);
             border-radius: 12px;
             padding: 16px 18px;
-            margin-bottom: 22px;
+            margin-bottom: 18px;
             border-left: 6px solid #f59e0b;
             box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+        }
+        .spotlight-card.adm-card {
+            border-left-color: #dc2626;
         }
         .spotlight-header {
             display: flex;
@@ -157,6 +160,9 @@
             color: #b45309;
             text-transform: uppercase;
             letter-spacing: 0.04em;
+        }
+        .spotlight-card.adm-card .spotlight-eyebrow {
+            color: #b91c1c;
         }
         .spotlight-title { font-size: 1.05rem; color: #0f172a; margin-top: 2px; }
         .wh-progress-track {
@@ -191,6 +197,20 @@
             font-size: 0.75rem;
             font-weight: bold;
             white-space: nowrap;
+        }
+        .adm-part-tags {
+            margin-top: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .adm-part-tag {
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
         }
 
         .menu-title {
@@ -362,6 +382,22 @@
                 <div id="whSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending Warehouse...</div>
             </div>
 
+            <div class="spotlight-card adm-card">
+                <div class="spotlight-header">
+                    <div>
+                        <div class="spotlight-eyebrow">Focus Monitor · DataSparepart (Pending WS / Adm)</div>
+                        <h3 class="spotlight-title">Ringkasan Pending WS / Adm &amp; Part Kurang</h3>
+                    </div>
+                    <button type="button" class="btn-refresh" onclick="openPendingAdm()">
+                        <i class="fa-solid fa-filter"></i> Lihat Semua
+                    </button>
+                </div>
+                <div class="wh-progress-track">
+                    <div class="wh-progress-fill" id="admProgressBar" style="background: linear-gradient(90deg, #ef4444, #b91c1c);"></div>
+                </div>
+                <div id="admSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending WS / Adm...</div>
+            </div>
+
             <div class="summary-percent-card">
                 <div class="spotlight-header">
                     <div>
@@ -512,8 +548,10 @@
         let masterPendingRows = [];
         let currentChecklistItems = [];
         let pendingWarehouseOnly = false;
+        let pendingAdmOnly = false;
         let cachedParts = [];
         let cachedSummaryStats = null;
+        let cachedPendingAdmList = [];
 
         function normalizeWoKey(val) { return String(val || "").replace(/\s+/g, "").trim().toUpperCase(); }
         function isValidImageSrc(val) {
@@ -709,6 +747,78 @@
             if (pendingMatch && Array.isArray(pendingMatch.items) && pendingMatch.items.length > 0) return pendingMatch.items;
             return [];
         }
+        function buildPendingAdmFallback(parts) {
+            return deduplicatePartsByWo(parts)
+                .filter(p => {
+                    const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
+                    return st !== "ready" && st !== "full";
+                })
+                .map(p => {
+                    const woKey = normalizeWoKey(p.wo);
+                    let missing = Array.isArray(p.missingItems) ? p.missingItems : [];
+                    if (!missing.length) {
+                        const masterRows = masterWoRowsRaw.filter(r => normalizeWoKey(r.wo) === woKey);
+                        missing = masterRows
+                            .filter(r => Number(r.supplyQty || 0) < Number(r.orderQty || 0))
+                            .map(r => ({
+                                partNumber: r.partNumber || "-",
+                                name: r.partName || "-",
+                                lackQty: Math.max(1, Number(r.orderQty || 1) - Number(r.supplyQty || 0))
+                            }));
+                    }
+                    if (!missing.length && Array.isArray(p.items) && p.items.length) {
+                        missing = p.items.map(it => ({
+                            partNumber: it.partNumber || "-",
+                            name: it.name || "-",
+                            lackQty: it.qty || 1
+                        }));
+                    }
+                    return {
+                        wo: woKey,
+                        poNumber: p.poNumber || "-",
+                        status: p.sjStatus || "Pending",
+                        pic: p.picAmbil || "-",
+                        missingItems: missing
+                    };
+                });
+        }
+        function renderPendingAdmSpotlight(parts) {
+            const list = cachedPendingAdmList.length > 0
+                ? cachedPendingAdmList
+                : buildPendingAdmFallback(parts);
+
+            const totalRef = Math.max(1, Number(cachedSummaryStats?.total) || deduplicatePartsByWo(parts).length || 1);
+            const pct = Math.min(100, Math.round((list.length / totalRef) * 100));
+            const bar = document.getElementById("admProgressBar");
+            if (bar) bar.style.width = `${pct}%`;
+
+            const el = document.getElementById("admSpotlightList");
+            if (!el) return;
+
+            if (!list.length) {
+                el.innerHTML = "Tidak ada WO Pending WS / Adm saat ini.";
+                return;
+            }
+
+            el.innerHTML = list.slice(0, 5).map(item => {
+                const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
+                const tagsHtml = miss.length > 0
+                    ? `<div class="adm-part-tags">${miss.map(m =>
+                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})</span>`
+                    ).join("")}</div>`
+                    : `<div style="margin-top:4px; font-size:0.78rem; color:#64748b;">Belum ada rincian part kurang di sheet (status: ${escapeHtml(item.status || "Pending")}).</div>`;
+
+                return `
+                    <div class="wh-row" style="flex-direction:column; align-items:flex-start;">
+                        <div style="width:100%; display:flex; justify-content:space-between; gap:8px;">
+                            <span><strong>WO ${escapeHtml(item.wo)}</strong> · PO: ${escapeHtml(item.poNumber || "-")} · PIC: ${escapeHtml(item.pic || "-")}</span>
+                            <span class="aging-pill" style="background:#fee2e2; color:#991b1b;">${escapeHtml(item.status || "Pending")}</span>
+                        </div>
+                        ${tagsHtml}
+                    </div>
+                `;
+            }).join("");
+        }
         function renderSparepartPercentageSummary() {
             let total = 0, ready = 0, pending = 0, readyPct = 0, pendingPct = 0;
 
@@ -773,6 +883,7 @@
                         populateMasterWoDatalist(masterWoMap);
                     }
                     masterPendingRows = Array.isArray(json.masterPending) ? json.masterPending : buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
+                    cachedPendingAdmList = Array.isArray(json.pendingAdmList) ? json.pendingAdmList : [];
                     cachedSummaryStats = (json.summaryStats && typeof json.summaryStats.total === "number") ? json.summaryStats : null;
                     const deduped = deduplicatePartsByWo(Array.isArray(json.data) ? json.data : []).map(item => ({ ...item, items: resolvePartsForCard(item) }));
                     cachedParts = deduped;
@@ -797,6 +908,7 @@
             document.getElementById("statTotalReady").innerText = readyWos.size;
             document.getElementById("statPendingSJ").innerText = pendingWos.size;
             renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : uniqueParts);
+            renderPendingAdmSpotlight(uniqueParts);
             renderSparepartPercentageSummary();
         }
         function renderCardList(parts) {
@@ -822,7 +934,7 @@
                     <div class="card ${isReady ? "" : "pending-card"}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
                         <div class="card-header">
                             <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
-                            <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : "Pending Warehouse"}</span>
+                            <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : (pendingAdmOnly ? "Pending WS / Adm" : "Pending Warehouse")}</span>
                         </div>
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
                         <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
@@ -840,6 +952,7 @@
             });
         }
         async function openPendingWarehouse() {
+            pendingAdmOnly = false;
             pendingWarehouseOnly = true;
             switchPage("searchView", true);
             const parts = await fetchPartsFromCloud();
@@ -847,8 +960,23 @@
             renderCardList(buildPendingWarehouseCardsFromMaster(masterWoRowsRaw));
             filterSpareparts();
         }
+        async function openPendingAdm() {
+            pendingWarehouseOnly = false;
+            pendingAdmOnly = true;
+            switchPage("searchView", true);
+            const parts = await fetchPartsFromCloud();
+            updateStats(parts);
+            const admWos = new Set(
+                (cachedPendingAdmList.length > 0 ? cachedPendingAdmList : buildPendingAdmFallback(parts))
+                    .map(x => normalizeWoKey(x.wo))
+            );
+            const filteredCards = deduplicatePartsByWo(parts).filter(p => admWos.has(normalizeWoKey(p.wo)));
+            renderCardList(filteredCards);
+            filterSpareparts();
+        }
         async function renderParts() {
             pendingWarehouseOnly = false;
+            pendingAdmOnly = false;
             const listContainer = document.getElementById("sparepartList");
             listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
             const parts = await fetchPartsFromCloud();
@@ -903,7 +1031,13 @@
             switchPage("searchView");
             renderParts();
         }
-        function onSearchInput() { if ((document.getElementById("searchInput").value || "").trim()) pendingWarehouseOnly = false; filterSpareparts(); }
+        function onSearchInput() {
+            if ((document.getElementById("searchInput").value || "").trim()) {
+                pendingWarehouseOnly = false;
+                pendingAdmOnly = false;
+            }
+            filterSpareparts();
+        }
         function filterSpareparts() {
             const input = (document.getElementById("searchInput").value || "").toLowerCase().trim();
             const typeFilter = (document.getElementById("filterTypeTransaksi").value || "").toLowerCase();
@@ -925,7 +1059,10 @@
             document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID");
         }
         function switchPage(pageId, skipRender = false) {
-            if (pageId !== "searchView") pendingWarehouseOnly = false;
+            if (pageId !== "searchView") {
+                pendingWarehouseOnly = false;
+                pendingAdmOnly = false;
+            }
             document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
             document.getElementById(pageId).classList.add("active");
             window.scrollTo(0, 0);
