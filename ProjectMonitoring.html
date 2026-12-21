@@ -24,7 +24,6 @@
             min-height: 100vh;
         }
 
-        /* HEADER NAVBAR */
         .navbar {
             background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(8px);
@@ -53,7 +52,6 @@
             padding: 20px;
         }
 
-        /* HALAMAN (VIEW MANAGER) */
         .page-view {
             display: none;
             animation: fadeIn 0.25s ease-in-out;
@@ -67,7 +65,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* 1. LANDING PAGE / HOME MENU */
         .welcome-card {
             background: linear-gradient(135deg, rgba(255, 204, 0, 0.94), rgba(255, 165, 0, 0.94));
             color: #1e293b;
@@ -76,14 +73,8 @@
             margin-bottom: 20px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
         }
-        .welcome-card h2 {
-            font-size: 1.4rem;
-            margin-bottom: 6px;
-        }
-        .welcome-card p {
-            font-size: 0.9rem;
-            opacity: 0.95;
-        }
+        .welcome-card h2 { font-size: 1.4rem; margin-bottom: 6px; }
+        .welcome-card p { font-size: 0.9rem; opacity: 0.95; }
 
         .stats-grid {
             display: grid;
@@ -92,9 +83,7 @@
             margin-bottom: 18px;
         }
         @media (max-width: 600px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
+            .stats-grid { grid-template-columns: 1fr; }
         }
         .stat-box {
             background: rgba(255, 255, 255, 0.93);
@@ -104,23 +93,11 @@
             text-align: center;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
             border: 2px solid rgba(255, 255, 255, 0.6);
-            transition: transform 0.2s ease, border-color 0.2s ease;
         }
-        .stat-box i {
-            font-size: 1.5rem;
-            margin-bottom: 6px;
-        }
-        .stat-number {
-            font-size: 1.4rem;
-            font-weight: bold;
-        }
-        .stat-label {
-            font-size: 0.78rem;
-            color: #475569;
-            font-weight: 600;
-        }
+        .stat-box i { font-size: 1.5rem; margin-bottom: 6px; }
+        .stat-number { font-size: 1.4rem; font-weight: bold; }
+        .stat-label { font-size: 0.78rem; color: #475569; font-weight: 600; }
 
-        /* SUMMARY PERSENTASE TOTAL 100% */
         .summary-percent-card {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(6px);
@@ -139,16 +116,8 @@
             background: #e2e8f0;
             margin: 10px 0 12px;
         }
-        .percent-seg-ready {
-            background: #16a34a;
-            height: 100%;
-            transition: width 0.3s ease;
-        }
-        .percent-seg-pending {
-            background: #dc2626;
-            height: 100%;
-            transition: width 0.3s ease;
-        }
+        .percent-seg-ready { background: #16a34a; height: 100%; transition: width 0.3s ease; }
+        .percent-seg-pending { background: #dc2626; height: 100%; transition: width 0.3s ease; }
         .percent-legend {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -156,9 +125,7 @@
             font-size: 0.84rem;
         }
         @media (max-width: 600px) {
-            .percent-legend {
-                grid-template-columns: 1fr;
-            }
+            .percent-legend { grid-template-columns: 1fr; }
         }
         .percent-box {
             background: #f8fafc;
@@ -166,13 +133,8 @@
             border-radius: 8px;
             padding: 8px 10px;
         }
-        .percent-box strong {
-            display: block;
-            font-size: 1rem;
-            color: #0f172a;
-        }
+        .percent-box strong { display: block; font-size: 1rem; color: #0f172a; }
 
-        /* SPOTLIGHT PENDING WAREHOUSE */
         .spotlight-card {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(6px);
@@ -196,11 +158,7 @@
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
-        .spotlight-title {
-            font-size: 1.05rem;
-            color: #0f172a;
-            margin-top: 2px;
-        }
+        .spotlight-title { font-size: 1.05rem; color: #0f172a; margin-top: 2px; }
         .wh-progress-track {
             background: #e2e8f0;
             height: 10px;
@@ -224,9 +182,7 @@
             font-size: 0.84rem;
             color: #334155;
         }
-        .wh-row:last-child {
-            border-bottom: none;
-        }
+        .wh-row:last-child { border-bottom: none; }
         .aging-pill {
             background: #fef3c7;
             color: #92400e;
@@ -244,11 +200,7 @@
             color: #ffffff;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
         }
-        .menu-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
         .menu-card {
             background: rgba(255, 255, 255, 0.93);
             backdrop-filter: blur(6px);
@@ -266,548 +218,112 @@
             transform: translateY(-3px);
             border-color: #ffcc00;
             background: #ffffff;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
         }
         .menu-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
-            background: #f1f5f9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            color: #0f172a;
-            flex-shrink: 0;
+            width: 50px; height: 50px; border-radius: 10px;
+            background: #f1f5f9; display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; color: #0f172a; flex-shrink: 0;
         }
-        .menu-info h3 {
-            font-size: 1rem;
-            margin-bottom: 4px;
-        }
-        .menu-info p {
-            font-size: 0.8rem;
-            color: #64748b;
-        }
+        .menu-info h3 { font-size: 1rem; margin-bottom: 4px; }
+        .menu-info p { font-size: 0.8rem; color: #64748b; }
 
-        /* BUTTON BACK & ACTION (STICKY DI ATAS SAAT SCROLL) */
         .top-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            position: sticky;
-            top: 62px;
-            z-index: 90;
-            padding: 8px 10px;
-            border-radius: 10px;
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(8px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 15px; flex-wrap: wrap; position: sticky; top: 62px; z-index: 90;
+            padding: 8px 10px; border-radius: 10px;
+            background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px);
         }
-        @media (max-width: 600px) {
-            .top-actions {
-                top: 58px;
-            }
+        .btn-back, .btn-refresh {
+            border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+            font-size: 0.85rem; font-weight: bold; display: inline-flex; align-items: center; gap: 6px;
         }
-        .btn-back {
-            background: rgba(255, 255, 255, 0.92);
-            color: #0f172a;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
-        .btn-refresh {
-            background: rgba(239, 246, 255, 0.95);
-            color: #1d4ed8;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
+        .btn-back { background: rgba(255, 255, 255, 0.92); color: #0f172a; }
+        .btn-refresh { background: rgba(239, 246, 255, 0.95); color: #1d4ed8; font-size: 0.8rem; }
 
-        /* 2. CATALOG VIEW */
-        .search-filter-bar {
-            display: grid;
-            grid-template-columns: 1fr 220px;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        @media (max-width: 600px) {
-            .search-filter-bar {
-                grid-template-columns: 1fr;
-            }
-        }
+        .search-filter-bar { display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin-bottom: 15px; }
+        @media (max-width: 600px) { .search-filter-bar { grid-template-columns: 1fr; } }
         .search-box input, .search-box select {
-            width: 100%;
-            padding: 14px;
-            font-size: 0.95rem;
-            border: 2px solid #cbd5e1;
-            border-radius: 10px;
-            outline: none;
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            width: 100%; padding: 14px; font-size: 0.95rem; border: 2px solid #cbd5e1;
+            border-radius: 10px; outline: none; background: rgba(255, 255, 255, 0.95);
         }
-        .search-box input:focus, .search-box select:focus {
-            border-color: #ffcc00;
-            background: #ffffff;
-        }
-        .card-list {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+        .card-list { display: flex; flex-direction: column; gap: 15px; }
         .card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(6px);
-            border-radius: 12px;
-            border-left: 6px solid #2563eb;
-            padding: 16px;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(6px);
+            border-radius: 12px; border-left: 6px solid #2563eb; padding: 16px;
         }
-        .card.pending-card {
-            border-left-color: #dc2626;
-        }
+        .card.pending-card { border-left-color: #dc2626; }
         .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px dashed #e2e8f0;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-            gap: 8px;
-            flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;
         }
-        .po-badge {
-            background: #eff6ff;
-            color: #1d4ed8;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 0.85rem;
-        }
-        .status-sj {
-            font-size: 0.75rem;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
+        .po-badge { background: #eff6ff; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; }
+        .status-sj { font-size: 0.75rem; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
         .sj-ready { background: #dcfce7; color: #15803d; }
         .sj-pending { background: #fee2e2; color: #b91c1c; }
+        .info-row { margin-bottom: 6px; font-size: 0.88rem; }
+        .info-label { font-weight: bold; color: #64748b; }
+        .location-highlight { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
 
-        .info-row {
-            margin-bottom: 6px;
-            font-size: 0.88rem;
-        }
-        .info-label {
-            font-weight: bold;
-            color: #64748b;
-        }
-        .location-highlight {
-            background: #fef3c7;
-            color: #92400e;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: bold;
-            display: inline-block;
-            margin-top: 2px;
-        }
-
-        .part-items-box {
-            margin-top: 12px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px 12px;
-        }
-        .part-items-title {
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #0f172a;
-            margin-bottom: 8px;
-        }
+        .part-items-box { margin-top: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+        .part-items-title { font-size: 0.85rem; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
         .part-item-row {
-            padding: 8px 6px;
-            border-bottom: 1px dashed #cbd5e1;
-            display: grid;
-            grid-template-columns: 1.15fr 1.4fr 0.75fr;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #0f172a;
+            padding: 8px 6px; border-bottom: 1px dashed #cbd5e1;
+            display: grid; grid-template-columns: 1.15fr 1.4fr 0.75fr; align-items: center; gap: 10px;
+            font-size: 0.85rem; font-weight: bold; color: #0f172a;
         }
-        .part-item-row:last-child {
-            border-bottom: none;
-        }
-        .part-col-left {
-            text-align: left;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #0f172a;
-            word-break: break-word;
-        }
-        .part-col-center {
-            text-align: center;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #0f172a;
-            word-break: break-word;
-        }
-        .part-col-right {
-            text-align: right;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #0f172a;
-            white-space: nowrap;
-        }
+        .part-item-row:last-child { border-bottom: none; }
+        .part-col-left { text-align: left; word-break: break-word; }
+        .part-col-center { text-align: center; word-break: break-word; }
+        .part-col-right { text-align: right; white-space: nowrap; }
 
-        .img-grid {
-            margin-top: 14px;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-        @media (max-width: 600px) {
-            .img-grid {
-                grid-template-columns: 1fr;
-            }
-            .part-item-row {
-                grid-template-columns: 1fr 1.1fr auto;
-                gap: 6px;
-                font-size: 0.82rem;
-                font-weight: bold;
-            }
-            .part-col-left, .part-col-center, .part-col-right {
-                font-size: 0.82rem;
-                font-weight: bold;
-            }
-        }
-        .img-item {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 8px;
-        }
-        .img-caption {
-            font-size: 0.78rem;
-            font-weight: bold;
-            color: #475569;
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .img-caption span {
-            font-size: 0.7rem;
-            font-weight: normal;
-            color: #64748b;
-        }
-        .img-item img {
-            width: 100%;
-            height: 280px;
-            object-fit: contain;
-            background: #f1f5f9;
-            border-radius: 7px;
-            display: block;
-            cursor: zoom-in;
-        }
-        @media (max-width: 600px) {
-            .img-item img {
-                height: 220px;
-            }
-        }
-        .no-results {
-            text-align: center;
-            color: #64748b;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 20px;
-            border-radius: 12px;
-            display: none;
-        }
+        .img-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (max-width: 600px) { .img-grid { grid-template-columns: 1fr; } }
+        .img-item { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; }
+        .img-caption { font-size: 0.78rem; font-weight: bold; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .img-item img { width: 100%; height: 280px; object-fit: contain; background: #f1f5f9; border-radius: 7px; cursor: zoom-in; }
+        .no-results { text-align: center; color: #64748b; background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 12px; display: none; }
 
-        /* LIGHTBOX MODAL ZOOM FOTO */
-        .lightbox-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.88);
-            z-index: 999;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .lightbox-modal.active {
-            display: flex;
-        }
-        .lightbox-content {
-            position: relative;
-            max-width: 900px;
-            width: 100%;
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 14px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
-        }
-        .lightbox-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            color: #0f172a;
-        }
-        .lightbox-close {
-            background: #fee2e2;
-            color: #b91c1c;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 7px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.85rem;
-        }
-        .lightbox-content img {
-            width: 100%;
-            max-height: 78vh;
-            object-fit: contain;
-            background: #f1f5f9;
-            border-radius: 8px;
-            display: block;
-        }
+        .lightbox-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+        .lightbox-modal.active { display: flex; }
+        .lightbox-content { position: relative; max-width: 900px; width: 100%; background: #fff; border-radius: 12px; padding: 14px; }
+        .lightbox-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; }
+        .lightbox-close { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 12px; border-radius: 7px; font-weight: bold; cursor: pointer; }
+        .lightbox-content img { width: 100%; max-height: 78vh; object-fit: contain; background: #f1f5f9; border-radius: 8px; }
 
-        /* 3. FORM INPUT VIEW */
-        .form-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(6px);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: bold;
-            margin-bottom: 6px;
-            color: #475569;
-        }
-        .form-group input, .form-group select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            background: #fff;
-        }
-        .wo-hint {
-            margin-top: 6px;
-            font-size: 0.78rem;
-            color: #475569;
-        }
+        .form-card { background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 12px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: #475569; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; background: #fff; }
+        .wo-hint { margin-top: 6px; font-size: 0.78rem; color: #475569; }
+        .photo-upload-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+        @media (max-width: 600px) { .photo-upload-grid { grid-template-columns: 1fr; } }
+        .photo-upload-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+        .preview-box { margin-top: 10px; display: none; }
+        .preview-box img { width: 100%; height: 200px; object-fit: contain; background: #f1f5f9; border-radius: 8px; }
 
-        .photo-upload-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        @media (max-width: 600px) {
-            .photo-upload-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        .photo-upload-box {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 12px;
-        }
-        .preview-box {
-            margin-top: 10px;
-            display: none;
-        }
-        .preview-box img {
-            width: 100%;
-            height: 200px;
-            object-fit: contain;
-            background: #f1f5f9;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-        }
+        .dynamic-parts-section { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+        .dynamic-parts-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+        .checklist-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-mini { background: #e2e8f0; color: #0f172a; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: bold; cursor: pointer; }
+        .btn-add-row { background: #2563eb; color: #fff; border: none; padding: 6px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+        .checklist-empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px; text-align: center; font-size: 0.84rem; color: #64748b; }
+        .checklist-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .checklist-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .checklist-line-grid { flex: 1; display: grid; grid-template-columns: 1.15fr 1.4fr 0.75fr; gap: 10px; font-size: 0.85rem; font-weight: bold; }
+        .btn-remove-row { background: #fee2e2; color: #b91c1c; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: bold; cursor: pointer; }
+        .btn-submit { background: #0f172a; color: #fff; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
 
-        .dynamic-parts-section {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 16px;
-        }
-        .dynamic-parts-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .dynamic-parts-header h4 {
-            font-size: 0.9rem;
-            color: #0f172a;
-        }
-        .checklist-actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        .btn-mini {
-            background: #e2e8f0;
-            color: #0f172a;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 0.76rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .btn-mini:hover {
-            background: #cbd5e1;
-        }
-        .btn-add-row {
-            background: #2563eb;
-            color: #fff;
-            border: none;
-            padding: 6px 11px;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: bold;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .btn-add-row:hover {
-            background: #1d4ed8;
-        }
-        .checklist-empty {
-            background: #fff;
-            border: 1px dashed #cbd5e1;
-            border-radius: 8px;
-            padding: 14px;
-            text-align: center;
-            font-size: 0.84rem;
-            color: #64748b;
-        }
-        .checklist-item {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .checklist-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-            min-width: 0;
-        }
-        .checklist-left input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            accent-color: #2563eb;
-            flex-shrink: 0;
-        }
-        .checklist-line-grid {
-            flex: 1;
-            display: grid;
-            grid-template-columns: 1.15fr 1.4fr 0.75fr;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #0f172a;
-        }
-        .btn-remove-row {
-            background: #fee2e2;
-            color: #b91c1c;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 0.74rem;
-            font-weight: bold;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .btn-submit {
-            background: #0f172a;
-            color: #fff;
-            border: none;
-            padding: 12px;
-            width: 100%;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 0.95rem;
-            cursor: pointer;
-        }
-        .btn-submit:hover {
-            background: #1e293b;
-        }
-
-        /* MAP AREA VIEW */
-        .map-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(6px);
-            padding: 20px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
-        }
-        .zone-box {
-            padding: 15px;
-            border: 2px dashed #94a3b8;
-            border-radius: 8px;
-            margin-top: 10px;
-            background: #f8fafc;
-        }
+        .map-card { background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 12px; text-align: center; }
+        .zone-box { padding: 15px; border: 2px dashed #94a3b8; border-radius: 8px; margin-top: 10px; background: #f8fafc; }
     </style>
 </head>
 <body>
-
-    <!-- NAVBAR HEADER -->
     <div class="navbar">
-        <div class="navbar-brand">
-            <i class="fa-solid fa-truck-monster"></i> WORKSHOP MONITORING UT MLW
-        </div>
+        <div class="navbar-brand"><i class="fa-solid fa-truck-monster"></i> WORKSHOP MONITORING UT MLW</div>
         <div style="font-size:0.8rem; color:#cbd5e1;" id="liveClock"></div>
     </div>
 
     <div class="container">
-
-        <!-- PAGE 1: HOME LANDING PAGE -->
         <div id="homeView" class="page-view active">
             <div class="welcome-card">
                 <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
@@ -842,9 +358,7 @@
                         <i class="fa-solid fa-filter"></i> Lihat Semua
                     </button>
                 </div>
-                <div class="wh-progress-track">
-                    <div class="wh-progress-fill" id="whProgressBar"></div>
-                </div>
+                <div class="wh-progress-track"><div class="wh-progress-fill" id="whProgressBar"></div></div>
                 <div id="whSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending Warehouse...</div>
             </div>
 
@@ -854,25 +368,16 @@
                         <div class="spotlight-eyebrow">Summary Sparepart · Total 100%</div>
                         <h3 class="spotlight-title">Persentase Ready vs Pending Sparepart</h3>
                     </div>
-                    <span class="aging-pill" id="summaryTotalInputLabel">Total Input: 0 Item</span>
+                    <span class="aging-pill" id="summaryTotalInputLabel">Total Input: 0 WO</span>
                 </div>
                 <div class="percent-bar-wrap">
                     <div class="percent-seg-ready" id="barReadyPct" style="width: 0%;"></div>
                     <div class="percent-seg-pending" id="barPendingPct" style="width: 0%;"></div>
                 </div>
                 <div class="percent-legend">
-                    <div class="percent-box">
-                        <span style="color:#475569;">Total Diinput</span>
-                        <strong id="pctTotalInput">0 Item (100%)</strong>
-                    </div>
-                    <div class="percent-box">
-                        <span style="color:#15803d;">Ready / Terpenuhi</span>
-                        <strong id="pctReadyVal">0 Item (0%)</strong>
-                    </div>
-                    <div class="percent-box">
-                        <span style="color:#b91c1c;">Pending Sparepart</span>
-                        <strong id="pctPendingVal">0 Item (0%)</strong>
-                    </div>
+                    <div class="percent-box"><span style="color:#475569;">Total Diinput</span><strong id="pctTotalInput">0 WO (100%)</strong></div>
+                    <div class="percent-box"><span style="color:#15803d;">Ready / Terpenuhi</span><strong id="pctReadyVal">0 WO (0%)</strong></div>
+                    <div class="percent-box"><span style="color:#b91c1c;">Pending Sparepart</span><strong id="pctPendingVal">0 WO (0%)</strong></div>
                 </div>
                 <div id="partialWoSummary" style="margin-top:10px; font-size:0.8rem; color:#92400e;"></div>
             </div>
@@ -880,44 +385,25 @@
             <div class="menu-title">Menu Utama System</div>
             <div class="menu-grid">
                 <div class="menu-card" onclick="switchPage('searchView')">
-                    <div class="menu-icon" style="background:#eff6ff; color:#2563eb;">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </div>
-                    <div class="menu-info">
-                        <h3>Cari Sparepart & Order</h3>
-                        <p>Lihat lokasi rak, foto part, & SPB Date (Untuk Mekanik)</p>
-                    </div>
+                    <div class="menu-icon" style="background:#eff6ff; color:#2563eb;"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div class="menu-info"><h3>Cari Sparepart & Order</h3><p>Lihat lokasi rak, foto part, & SPB Date (Untuk Mekanik)</p></div>
                 </div>
-
                 <div class="menu-card" onclick="switchPage('inputView')">
-                    <div class="menu-icon" style="background:#fefce8; color:#ca8a04;">
-                        <i class="fa-solid fa-square-plus"></i>
-                    </div>
-                    <div class="menu-info">
-                        <h3>Input / Update Sparepart</h3>
-                        <p>Pilih/ketik No. WO lalu ceklis sparepart yang tersedia</p>
-                    </div>
+                    <div class="menu-icon" style="background:#fefce8; color:#ca8a04;"><i class="fa-solid fa-square-plus"></i></div>
+                    <div class="menu-info"><h3>Input / Update Sparepart</h3><p>Pilih/ketik No. WO lalu ceklis sparepart yang tersedia</p></div>
                 </div>
-
                 <div class="menu-card" onclick="switchPage('mapView')">
-                    <div class="menu-icon" style="background:#f0fdf4; color:#16a34a;">
-                        <i class="fa-solid fa-map-location-dot"></i>
-                    </div>
-                    <div class="menu-info">
-                        <h3>Denah Zona Staging</h3>
-                        <p>Panduan titik penempatan Rak Biru & Area Papan Tulis</p>
-                    </div>
+                    <div class="menu-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <div class="menu-info"><h3>Denah Zona Staging</h3><p>Panduan titik penempatan Rak Biru & Area Papan Tulis</p></div>
                 </div>
             </div>
         </div>
 
-        <!-- PAGE 2: PENCARIAN & KATALOG -->
         <div id="searchView" class="page-view">
             <div class="top-actions">
                 <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
                 <button class="btn-refresh" onclick="renderParts()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
             </div>
-
             <div class="search-box search-filter-bar">
                 <input type="text" id="searchInput" oninput="onSearchInput()" onkeyup="onSearchInput()" placeholder="🔍 Ketik No. Order (WO), PO Number, SPB Date, atau Nama Part...">
                 <select id="filterTypeTransaksi" onchange="filterSpareparts()">
@@ -926,17 +412,14 @@
                     <option value="Transaksi">Transaksi</option>
                 </select>
             </div>
-
             <div class="card-list" id="sparepartList"></div>
             <div class="no-results" id="noResults">Data sparepart atau No. Order tidak ditemukan.</div>
         </div>
 
-        <!-- PAGE 3: FORM INPUT DATA BARU -->
         <div id="inputView" class="page-view">
             <div class="top-actions">
                 <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
             </div>
-
             <div class="form-card">
                 <h3 style="margin-bottom: 15px;">Form Input Sparepart & SPB Date</h3>
                 <form id="addPartForm" onsubmit="handleAddPart(event)">
@@ -954,14 +437,8 @@
                             <option value="Transaksi">Transaksi</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label>PO Number</label>
-                        <input type="text" id="inputPO" placeholder="Contoh: TRIDEA SENADA" required>
-                    </div>
-                    <div class="form-group">
-                        <label>SPB Date</label>
-                        <input type="date" id="inputSpbDate" required>
-                    </div>
+                    <div class="form-group"><label>PO Number</label><input type="text" id="inputPO" placeholder="Contoh: TRIDEA SENADA" required></div>
+                    <div class="form-group"><label>SPB Date</label><input type="date" id="inputSpbDate" required></div>
                     <div class="form-group">
                         <label>Status SPB</label>
                         <select id="inputStatusSJ">
@@ -969,14 +446,8 @@
                             <option value="pending">Pending (Masih di Admin/Warehouse)</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label>PIC</label>
-                        <input type="text" id="picAmbil" placeholder="Contoh: Nama PIC">
-                    </div>
-                    <div class="form-group">
-                        <label>Date take to Workshop</label>
-                        <input type="date" id="tanggalAmbilWorkshop">
-                    </div>
+                    <div class="form-group"><label>PIC</label><input type="text" id="picAmbil" placeholder="Contoh: Nama PIC"></div>
+                    <div class="form-group"><label>Date take to Workshop</label><input type="date" id="tanggalAmbilWorkshop"></div>
 
                     <div class="dynamic-parts-section">
                         <div class="dynamic-parts-header">
@@ -984,87 +455,49 @@
                             <div class="checklist-actions">
                                 <button type="button" class="btn-mini" onclick="toggleAllChecklist(true)">Pilih Semua</button>
                                 <button type="button" class="btn-mini" onclick="toggleAllChecklist(false)">Batal Semua</button>
-                                <button type="button" class="btn-add-row" onclick="addCustomChecklistItem()">
-                                    <i class="fa-solid fa-plus"></i> Tambah Part Lain
-                                </button>
+                                <button type="button" class="btn-add-row" onclick="addCustomChecklistItem()"><i class="fa-solid fa-plus"></i> Tambah Part Lain</button>
                             </div>
                         </div>
-
-                        <div id="partRowsContainer">
-                            <div class="checklist-empty">Pilih atau ketik No. WO yang terdaftar di sheet <strong>MasterWO</strong> agar list sparepart muncul otomatis.</div>
-                        </div>
+                        <div id="partRowsContainer"><div class="checklist-empty">Pilih atau ketik No. WO yang terdaftar di sheet <strong>MasterWO</strong> agar list sparepart muncul otomatis.</div></div>
                     </div>
 
-                    <div class="form-group">
-                        <label>Lokasi Penyimpanan Aktual</label>
-                        <input type="text" id="inputLocation" placeholder="Contoh: RAK BIRU - TINGKAT 1 / ZONA C" required>
-                    </div>
+                    <div class="form-group"><label>Lokasi Penyimpanan Aktual</label><input type="text" id="inputLocation" placeholder="Contoh: RAK BIRU - TINGKAT 1 / ZONA C" required></div>
 
                     <div class="photo-upload-grid">
                         <div class="photo-upload-box">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label><i class="fa-solid fa-camera"></i> Foto 1: Sparepart / Barang</label>
                                 <input type="file" id="inputPhoto1" accept="image/*" onchange="previewSelectedPhoto(event, 1)">
-                                <div class="preview-box" id="photoPreviewBox1">
-                                    <img id="photoPreviewImg1" src="" alt="Preview Foto 1">
-                                </div>
+                                <div class="preview-box" id="photoPreviewBox1"><img id="photoPreviewImg1" src="" alt="Preview Foto 1"></div>
                             </div>
                         </div>
-
                         <div class="photo-upload-box">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label><i class="fa-solid fa-location-dot"></i> Foto 2: Lokasi / Area Rak</label>
                                 <input type="file" id="inputPhoto2" accept="image/*" onchange="previewSelectedPhoto(event, 2)">
-                                <div class="preview-box" id="photoPreviewBox2">
-                                    <img id="photoPreviewImg2" src="" alt="Preview Foto 2">
-                                </div>
+                                <div class="preview-box" id="photoPreviewBox2"><img id="photoPreviewImg2" src="" alt="Preview Foto 2"></div>
                             </div>
                         </div>
                     </div>
-
                     <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar</button>
                 </form>
             </div>
         </div>
 
-        <!-- PAGE 4: DENAH ZONA STAGING -->
         <div id="mapView" class="page-view">
-            <div class="top-actions">
-                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
-            </div>
-
+            <div class="top-actions"><button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button></div>
             <div class="map-card">
                 <h3>📍 Layout Area Staging Sparepart</h3>
-                <p style="font-size:0.85rem; color:#64748b; margin-top:5px;">Area Workshop Utama</p>
-
-                <div class="zone-box">
-                    <strong>[ ZONA A: RAK BIRU UTAMA ]</strong><br>
-                    <small>Tempat part ukuran sedang & box filter</small>
-                </div>
-
-                <div class="zone-box">
-                    <strong>[ ZONA B: AREA PAPAN TULIS ]</strong><br>
-                    <small>Staging barang fast-moving & persiapan unit harian</small>
-                </div>
-
-                <div class="zone-box">
-                    <strong>[ ZONA C: STAGING LANTAI (JALUR KUNING) ]</strong><br>
-                    <small>Khusus Pail/Jerigen Olin dan komponen besar</small>
-                </div>
+                <div class="zone-box"><strong>[ ZONA A: RAK BIRU UTAMA ]</strong><br><small>Tempat part ukuran sedang & box filter</small></div>
+                <div class="zone-box"><strong>[ ZONA B: AREA PAPAN TULIS ]</strong><br><small>Staging barang fast-moving & persiapan unit harian</small></div>
+                <div class="zone-box"><strong>[ ZONA C: STAGING LANTAI (JALUR KUNING) ]</strong><br><small>Khusus Pail/Jerigen Olin dan komponen besar</small></div>
             </div>
         </div>
-
     </div>
 
-    <!-- LIGHTBOX PREVIEW FOTO -->
     <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
         <div class="lightbox-content" onclick="event.stopPropagation()">
-            <div class="lightbox-header">
-                <span id="lightboxTitle">Preview Foto</span>
-                <button type="button" class="lightbox-close" onclick="closeLightbox()">
-                    <i class="fa-solid fa-xmark"></i> Tutup
-                </button>
-            </div>
+            <div class="lightbox-header"><span id="lightboxTitle">Preview Foto</span><button type="button" class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> Tutup</button></div>
             <img id="lightboxImg" src="" alt="Zoom Foto">
         </div>
     </div>
@@ -1080,59 +513,38 @@
         let currentChecklistItems = [];
         let pendingWarehouseOnly = false;
         let cachedParts = [];
+        let cachedSummaryStats = null;
 
-        function normalizeWoKey(val) {
-            return String(val || "").replace(/\s+/g, "").trim().toUpperCase();
-        }
-
-        function normalizePartKey(p) {
-            const pn = String(p.partNumber || "").trim().toUpperCase();
-            const nm = String(p.name || p.partName || "").trim().toUpperCase();
-            return `${pn}__${nm}`;
-        }
-
+        function normalizeWoKey(val) { return String(val || "").replace(/\s+/g, "").trim().toUpperCase(); }
+        function normalizePartKey(p) { return `${String(p.partNumber || "").trim().toUpperCase()}__${String(p.name || p.partName || "").trim().toUpperCase()}`; }
         function isValidImageSrc(val) {
             if (!val || typeof val !== "string") return false;
             const s = val.trim();
             return s.startsWith("data:image/") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("images/") || s.startsWith("bg-ut.");
         }
-
         function openLightbox(src, title) {
             if (!isValidImageSrc(src)) return;
             document.getElementById("lightboxTitle").innerText = title || "Preview Foto";
             document.getElementById("lightboxImg").src = src;
             document.getElementById("lightboxModal").classList.add("active");
         }
-
         function closeLightbox() {
             document.getElementById("lightboxModal").classList.remove("active");
             document.getElementById("lightboxImg").src = "";
         }
-
         function formatSpbDate(dateStr) {
             if (!dateStr) return "-";
             const parts = String(dateStr).split("T")[0].split("-");
-            if (parts.length === 3) {
-                return `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-            return dateStr;
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
         }
-
         function formatTanggalSaja(val) {
             if (!val) return "-";
             const str = String(val).trim();
             const matchISO = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
-            if (matchISO) {
-                const d = new Date(Number(matchISO[1]), Number(matchISO[2]) - 1, Number(matchISO[3]));
-                return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-            }
+            if (matchISO) return new Date(Number(matchISO[1]), Number(matchISO[2]) - 1, Number(matchISO[3])).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
             const parsed = new Date(str);
-            if (!isNaN(parsed.getTime())) {
-                return parsed.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-            }
-            return str;
+            return !isNaN(parsed.getTime()) ? parsed.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : str;
         }
-
         function buildMasterWoMap(rows) {
             const mapObj = {};
             if (!Array.isArray(rows)) return mapObj;
@@ -1152,7 +564,6 @@
             });
             return mapObj;
         }
-
         function populateMasterWoDatalist(mapObj) {
             const dl = document.getElementById("masterWoList");
             if (!dl) return;
@@ -1163,71 +574,53 @@
                 dl.appendChild(opt);
             });
         }
-
         function populateTypeTransaksiDropdowns() {
             const fixedTypes = ["Warranty", "Transaksi"];
-
             const filterEl = document.getElementById("filterTypeTransaksi");
             if (filterEl) {
                 const prev = filterEl.value;
-                filterEl.innerHTML = '<option value="">Semua Type Transaksi</option>' +
-                    fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+                filterEl.innerHTML = '<option value="">Semua Type Transaksi</option>' + fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
                 filterEl.value = fixedTypes.includes(prev) ? prev : "";
             }
-
             const inputEl = document.getElementById("inputTypeTransaksi");
             if (inputEl) {
                 const prev = inputEl.value;
-                inputEl.innerHTML = '<option value="">-- Pilih Type Transaksi --</option>' +
-                    fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+                inputEl.innerHTML = '<option value="">-- Pilih Type Transaksi --</option>' + fixedTypes.map(t => `<option value="${t}">${t}</option>`).join("");
                 inputEl.value = fixedTypes.includes(prev) ? prev : "";
             }
         }
-
         function handleWoChange() {
             const woInput = normalizeWoKey(document.getElementById("inputWO").value);
             const statusEl = document.getElementById("woMasterStatus");
             const typeSelect = document.getElementById("inputTypeTransaksi");
-
             if (!woInput) {
                 currentChecklistItems = [];
                 renderChecklistUI();
                 statusEl.innerText = "Masukkan No. WO untuk memuat daftar sparepart otomatis dari sheet MasterWO.";
                 return;
             }
-
             const matchedParts = masterWoMap[woInput];
             if (Array.isArray(matchedParts) && matchedParts.length > 0) {
-                currentChecklistItems = matchedParts.map(p => ({
-                    name: p.name || "",
-                    partNumber: p.partNumber || "",
-                    qty: p.qty || "1",
-                    checked: true
-                }));
-
+                currentChecklistItems = matchedParts.map(p => ({ name: p.name || "", partNumber: p.partNumber || "", qty: p.qty || "1", checked: true }));
                 const firstType = String(matchedParts[0].typeTransaksi || "").trim().toLowerCase();
                 if (typeSelect) {
                     if (firstType === "warranty") typeSelect.value = "Warranty";
                     else if (firstType === "transaksi") typeSelect.value = "Transaksi";
                 }
-
-                statusEl.innerHTML = `✅ Ditemukan <strong>${matchedParts.length} item</strong> sparepart untuk <strong>${escapeHtml(woInput)}</strong>. Silakan ceklis item yang sesuai.`;
+                statusEl.innerHTML = `✅ Ditemukan <strong>${matchedParts.length} item</strong> sparepart untuk <strong>${escapeHtml(woInput)}</strong>.`;
                 renderChecklistUI();
             } else {
-                statusEl.innerHTML = `ℹ️ No. WO <strong>${escapeHtml(woInput)}</strong> belum ada di sheet <strong>MasterWO</strong>. Kamu bisa klik <strong>+ Tambah Part Lain</strong> jika perlu.`;
+                statusEl.innerHTML = `ℹ️ No. WO <strong>${escapeHtml(woInput)}</strong> belum ada di sheet <strong>MasterWO</strong>.`;
                 if (currentChecklistItems.length === 0) renderChecklistUI();
             }
         }
-
         function renderChecklistUI() {
             const container = document.getElementById("partRowsContainer");
             if (!container) return;
-
             if (!Array.isArray(currentChecklistItems) || currentChecklistItems.length === 0) {
-                container.innerHTML = '<div class="checklist-empty">Belum ada daftar sparepart untuk WO ini. Pilih No. WO di <strong>MasterWO</strong> atau klik <strong>+ Tambah Part Lain</strong>.</div>';
+                container.innerHTML = '<div class="checklist-empty">Belum ada daftar sparepart untuk WO ini.</div>';
                 return;
             }
-
             container.innerHTML = currentChecklistItems.map((item, idx) => `
                 <div class="checklist-item">
                     <div class="checklist-left">
@@ -1238,65 +631,33 @@
                             <div class="part-col-right">Qty: ${escapeHtml(item.qty || "-")}</div>
                         </div>
                     </div>
-                    <button type="button" class="btn-remove-row" onclick="removeChecklistItem(${idx})">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    <button type="button" class="btn-remove-row" onclick="removeChecklistItem(${idx})"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             `).join("");
         }
-
-        function toggleChecklistItem(index, isChecked) {
-            if (!currentChecklistItems[index]) return;
-            currentChecklistItems[index].checked = Boolean(isChecked);
-        }
-
-        function toggleAllChecklist(isChecked) {
-            currentChecklistItems = currentChecklistItems.map(item => ({
-                ...item,
-                checked: Boolean(isChecked)
-            }));
-            renderChecklistUI();
-        }
-
-        function removeChecklistItem(index) {
-            currentChecklistItems.splice(index, 1);
-            renderChecklistUI();
-        }
-
+        function toggleChecklistItem(index, isChecked) { if (currentChecklistItems[index]) currentChecklistItems[index].checked = Boolean(isChecked); }
+        function toggleAllChecklist(isChecked) { currentChecklistItems = currentChecklistItems.map(item => ({ ...item, checked: Boolean(isChecked) })); renderChecklistUI(); }
+        function removeChecklistItem(index) { currentChecklistItems.splice(index, 1); renderChecklistUI(); }
         function addCustomChecklistItem() {
             const partNumber = prompt("Part Number:", "-") ?? "-";
             const name = prompt("Nama Part:");
             if (name === null || !name.trim()) return;
             const qty = prompt("Qty (cth: 1):", "1") ?? "1";
-
-            currentChecklistItems.push({
-                partNumber: partNumber.trim() || "-",
-                name: name.trim(),
-                qty: qty.trim() || "1",
-                checked: true
-            });
+            currentChecklistItems.push({ partNumber: partNumber.trim() || "-", name: name.trim(), qty: qty.trim() || "1", checked: true });
             renderChecklistUI();
         }
-
         function resetChecklistForm() {
             currentChecklistItems = [];
             renderChecklistUI();
             const statusEl = document.getElementById("woMasterStatus");
-            if (statusEl) {
-                statusEl.innerText = "Masukkan No. WO untuk memuat daftar sparepart otomatis dari sheet MasterWO.";
-            }
+            if (statusEl) statusEl.innerText = "Masukkan No. WO untuk memuat daftar sparepart otomatis dari sheet MasterWO.";
         }
-
         function isPendingWarehouse(row) {
             const statusR = String(row.statusSheet || row.sjStatus || "").trim().toLowerCase();
             if (statusR !== "pending") return false;
             const teks = `${row.remarks || ""} ${row.location || ""}`.toLowerCase();
-            if (teks.includes("workshop") || teks.includes("ws") || teks.includes("admin") || teks.includes("adm")) {
-                return false;
-            }
-            return true;
+            return !(teks.includes("workshop") || teks.includes("ws") || teks.includes("admin") || teks.includes("adm"));
         }
-
         function deduplicatePartsByWo(parts) {
             const map = new Map();
             (Array.isArray(parts) ? parts : []).forEach(item => {
@@ -1306,40 +667,28 @@
                 if (!existing) {
                     map.set(key, { ...item, items: Array.isArray(item.items) ? item.items.slice() : [] });
                 } else {
-                    const existingStatus = String(existing.sjStatus || existing.statusSheet || "").trim().toLowerCase();
                     const nextStatus = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
-                    if (nextStatus === "ready" || nextStatus === "full") {
-                        existing.sjStatus = "ready";
-                        existing.statusSheet = item.statusSheet || "Full";
-                    } else if (!existingStatus) {
+                    if (nextStatus) {
                         existing.sjStatus = item.sjStatus || existing.sjStatus;
+                        existing.statusSheet = item.statusSheet || existing.statusSheet;
                     }
-                    if (!existing.photo1 && item.photo1) existing.photo1 = item.photo1;
-                    if (!existing.photo2 && item.photo2) existing.photo2 = item.photo2;
-                    if ((!existing.location || existing.location === "MasterWO") && item.location) {
-                        existing.location = item.location;
-                    }
-                    if ((!existing.picAmbil || existing.picAmbil === "-") && (item.picAmbil || item.pic)) {
-                        existing.picAmbil = item.picAmbil || item.pic;
-                    }
-                    if (!existing.spbDate && item.spbDate) existing.spbDate = item.spbDate;
-                    if ((!existing.items || existing.items.length === 0) && Array.isArray(item.items) && item.items.length > 0) {
-                        existing.items = item.items.slice();
-                    }
+                    if (item.photo1) existing.photo1 = item.photo1;
+                    if (item.photo2) existing.photo2 = item.photo2;
+                    if (item.location) existing.location = item.location;
+                    if (item.picAmbil || item.pic) existing.picAmbil = item.picAmbil || item.pic;
+                    if (item.spbDate) existing.spbDate = item.spbDate;
+                    if (Array.isArray(item.items) && item.items.length > 0) existing.items = item.items.slice();
                 }
             });
             return Array.from(map.values());
         }
-
         function buildPendingWarehouseCardsFromMaster(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
             const uniqueMap = new Map();
-
             rows.forEach(r => {
                 if (!isPendingWarehouse(r)) return;
                 const woKey = normalizeWoKey(r.wo);
                 if (!woKey) return;
-
                 const ageNum = Number(r.aging);
                 const validAge = Number.isFinite(ageNum) ? ageNum : null;
                 const itemLine = {
@@ -1347,309 +696,123 @@
                     name: String(r.partName || r.name || (r.sn ? `SN: ${r.sn}` : (r.customer || woKey))).trim(),
                     qty: String(r.orderQty ?? r.qty ?? "1")
                 };
-
                 if (!uniqueMap.has(woKey)) {
-                    uniqueMap.set(woKey, {
-                        wo: woKey,
-                        poNumber: r.customer || "-",
-                        typeTransaksi: r.typeTransaksi || "-",
-                        spbDate: r.orderDate || "",
-                        sjStatus: "pending",
-                        statusSheet: "Pending",
-                        aging: validAge,
-                        remarks: r.remarks || "",
-                        location: "MasterWO",
-                        picAmbil: r.pic || "-",
-                        tanggalAmbilWorkshop: "",
-                        items: [itemLine]
-                    });
+                    uniqueMap.set(woKey, { wo: woKey, poNumber: r.customer || "-", typeTransaksi: r.typeTransaksi || "-", spbDate: r.orderDate || "", sjStatus: "pending", statusSheet: "Pending", aging: validAge, remarks: r.remarks || "", location: "MasterWO", picAmbil: r.pic || "-", tanggalAmbilWorkshop: "", items: [itemLine] });
                 } else {
                     const existing = uniqueMap.get(woKey);
-                    if (validAge !== null) {
-                        existing.aging = existing.aging === null ? validAge : Math.max(existing.aging, validAge);
-                    }
+                    if (validAge !== null) existing.aging = existing.aging === null ? validAge : Math.max(existing.aging, validAge);
                     existing.items.push(itemLine);
                 }
             });
-
-            return Array.from(uniqueMap.values()).sort((a, b) => {
-                const ageA = a.aging !== null && a.aging !== "" ? Number(a.aging) : -1;
-                const ageB = b.aging !== null && b.aging !== "" ? Number(b.aging) : -1;
-                return ageB - ageA;
-            });
+            return Array.from(uniqueMap.values()).sort((a, b) => (b.aging ?? -1) - (a.aging ?? -1));
         }
-
         function resolvePartsForCard(item) {
             const woKey = normalizeWoKey(item.wo);
-            const rawItems = Array.isArray(item.items)
-                ? item.items.filter(p => p && (p.partNumber || p.name || p.partName || p.qty))
-                : [];
-            if (rawItems.length > 0) {
-                return rawItems.map(p => ({
-                    partNumber: String(p.partNumber || p.part_number || "-").trim(),
-                    name: String(p.name || p.partName || p.part_name || "-").trim(),
-                    qty: String(p.qty ?? p.orderQty ?? "1").trim()
-                }));
-            }
-
-            const masterItems = woKey && Array.isArray(masterWoMap[woKey]) ? masterWoMap[woKey] : [];
-            if (masterItems.length > 0) return masterItems;
-
-            const pendingMatch = Array.isArray(masterPendingRows)
-                ? masterPendingRows.find(m => normalizeWoKey(m.wo) === woKey)
-                : null;
-            if (pendingMatch && Array.isArray(pendingMatch.items) && pendingMatch.items.length > 0) {
-                return pendingMatch.items;
-            }
-
-            if (Array.isArray(masterWoRowsRaw) && woKey) {
-                const matchedRows = masterWoRowsRaw
-                    .filter(r => normalizeWoKey(r.wo) === woKey)
-                    .map(r => ({
-                        partNumber: String(r.partNumber || r.model || "-").trim(),
-                        name: String(r.partName || r.name || (r.sn ? `SN: ${r.sn}` : (r.customer || woKey))).trim(),
-                        qty: String(r.orderQty ?? r.qty ?? "1")
-                    }));
-                if (matchedRows.length > 0) return matchedRows;
-            }
-
+            const rawItems = Array.isArray(item.items) ? item.items.filter(p => p && (p.partNumber || p.name || p.partName || p.qty)) : [];
+            if (rawItems.length > 0) return rawItems.map(p => ({ partNumber: String(p.partNumber || p.part_number || "-").trim(), name: String(p.name || p.partName || p.part_name || "-").trim(), qty: String(p.qty ?? p.orderQty ?? "1").trim() }));
+            if (woKey && Array.isArray(masterWoMap[woKey]) && masterWoMap[woKey].length > 0) return masterWoMap[woKey];
+            const pendingMatch = Array.isArray(masterPendingRows) ? masterPendingRows.find(m => normalizeWoKey(m.wo) === woKey) : null;
+            if (pendingMatch && Array.isArray(pendingMatch.items) && pendingMatch.items.length > 0) return pendingMatch.items;
             return [];
         }
-
         function computePartialSummaryForWo(woKey, savedItem) {
             const key = normalizeWoKey(woKey);
-            const masterRows = Array.isArray(masterWoRowsRaw)
-                ? masterWoRowsRaw.filter(r => normalizeWoKey(r.wo) === key)
-                : [];
-
-            if (masterRows.length === 0) {
-                return { isPartial: false, readyCount: 0, totalCount: 0, missingItems: [] };
-            }
-
-            const readyItems = Array.isArray(savedItem?.items) ? savedItem.items : [];
+            const masterRows = Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw.filter(r => normalizeWoKey(r.wo) === key) : [];
+            if (masterRows.length === 0) return { isPartial: false, readyCount: 0, totalCount: 0, missingItems: [] };
             const readyMap = new Map();
-            readyItems.forEach(it => {
+            (Array.isArray(savedItem?.items) ? savedItem.items : []).forEach(it => {
                 const k = normalizePartKey(it);
                 const qty = Number(it.qty || 0);
                 readyMap.set(k, (readyMap.get(k) || 0) + (Number.isFinite(qty) ? qty : 0));
             });
-
             const missingItems = [];
-            let totalLines = 0;
             let readyLines = 0;
-
             masterRows.forEach(r => {
                 const orderQty = Number(r.orderQty || 0);
                 const supplySheetQty = Number(r.supplyQty || 0);
                 const statusSheet = String(r.statusSheet || "").trim().toLowerCase();
                 const k = normalizePartKey({ partNumber: r.partNumber, name: r.partName });
-
-                totalLines++;
                 const matchedReadyQty = readyMap.has(k) ? readyMap.get(k) : supplySheetQty;
-                const isLineFull = statusSheet === "full" || (orderQty > 0 && matchedReadyQty >= orderQty);
-
-                if (isLineFull) {
-                    readyLines++;
-                } else {
-                    missingItems.push({
-                        partNumber: r.partNumber || "-",
-                        name: r.partName || "-",
-                        orderQty: orderQty || 1,
-                        readyQty: matchedReadyQty || 0,
-                        lackQty: orderQty > 0 ? Math.max(1, orderQty - matchedReadyQty) : 1
-                    });
-                }
+                if (statusSheet === "full" || (orderQty > 0 && matchedReadyQty >= orderQty)) readyLines++;
+                else missingItems.push({ partNumber: r.partNumber || "-", name: r.partName || "-", orderQty: orderQty || 1, readyQty: matchedReadyQty || 0, lackQty: orderQty > 0 ? Math.max(1, orderQty - matchedReadyQty) : 1 });
             });
-
-            return {
-                isPartial: missingItems.length > 0 && readyLines > 0,
-                readyCount: readyLines,
-                totalCount: totalLines,
-                missingItems
-            };
+            return { isPartial: missingItems.length > 0 && readyLines > 0, readyCount: readyLines, totalCount: masterRows.length, missingItems };
         }
-
         function renderSparepartPercentageSummary(parts) {
-            const uniqueParts = deduplicatePartsByWo(parts);
-            const savedByWo = new Map();
-            uniqueParts.forEach(p => {
-                const k = normalizeWoKey(p.wo);
-                if (k) savedByWo.set(k, p);
-            });
+            let totalWo = 0, readyWo = 0, pendingWo = 0, readyPct = 0, pendingPct = 0;
+            if (cachedSummaryStats && typeof cachedSummaryStats.total === "number") {
+                totalWo = Number(cachedSummaryStats.total || 0);
+                readyWo = Number(cachedSummaryStats.ready || 0);
+                pendingWo = Number(cachedSummaryStats.pending || 0);
+                readyPct = Number(cachedSummaryStats.readyPct || 0);
+                pendingPct = Number(cachedSummaryStats.pendingPct || 0);
+            } else {
+                const uniqueParts = deduplicatePartsByWo(parts);
+                totalWo = uniqueParts.length;
+                uniqueParts.forEach(p => {
+                    const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
+                    if (st === "ready" || st === "full") readyWo++;
+                    else pendingWo++;
+                });
+                readyPct = totalWo > 0 ? Math.round((readyWo / totalWo) * 100) : 0;
+                pendingPct = totalWo > 0 ? Math.max(0, 100 - readyPct) : 0;
+            }
+            document.getElementById("summaryTotalInputLabel").innerText = `Total Input: ${totalWo} WO`;
+            document.getElementById("pctTotalInput").innerText = `${totalWo} WO (100%)`;
+            document.getElementById("pctReadyVal").innerText = `${readyWo} WO (${readyPct}%)`;
+            document.getElementById("pctPendingVal").innerText = `${pendingWo} WO (${pendingPct}%)`;
+            document.getElementById("barReadyPct").style.width = `${readyPct}%`;
+            document.getElementById("barPendingPct").style.width = `${pendingPct}%`;
 
-            let totalItems = 0;
-            let readyItems = 0;
-            let pendingItems = 0;
-            const partialNotes = [];
-
-            const woKeys = Array.from(new Set(
-                (Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw : [])
-                    .map(r => normalizeWoKey(r.wo))
-                    .filter(Boolean)
-            ));
-
-            if (woKeys.length > 0) {
+            const partialEl = document.getElementById("partialWoSummary");
+            if (partialEl) {
+                const savedByWo = new Map();
+                deduplicatePartsByWo(parts).forEach(p => { const k = normalizeWoKey(p.wo); if (k) savedByWo.set(k, p); });
+                const woKeys = Array.from(new Set((Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw : []).map(r => normalizeWoKey(r.wo)).filter(Boolean)));
+                const partialNotes = [];
                 woKeys.forEach(woKey => {
                     const summary = computePartialSummaryForWo(woKey, savedByWo.get(woKey));
-                    totalItems += summary.totalCount;
-                    readyItems += summary.readyCount;
-                    pendingItems += summary.missingItems.length;
-
                     if (summary.isPartial) {
-                        const kurangList = summary.missingItems
-                            .map(m => `${m.partNumber} (${m.name}, kurang ${m.lackQty})`)
-                            .join(", ");
-                        partialNotes.push(`WO ${woKey}: ${summary.readyCount}/${summary.totalCount} ready → kurang: ${kurangList}`);
+                        partialNotes.push(`WO ${woKey}: ${summary.readyCount}/${summary.totalCount} ready → kurang: ${summary.missingItems.map(m => `${m.partNumber} (${m.name}, kurang ${m.lackQty})`).join(", ")}`);
                     }
                 });
-            } else {
-                uniqueParts.forEach(p => {
-                    const count = Array.isArray(p.items) && p.items.length > 0 ? p.items.length : 1;
-                    const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
-                    totalItems += count;
-                    if (st === "ready" || st === "full") readyItems += count;
-                    else pendingItems += count;
-                });
-            }
-
-            const readyPct = totalItems > 0 ? Math.round((readyItems / totalItems) * 100) : 0;
-            const pendingPct = totalItems > 0 ? (100 - readyPct) : 0;
-
-            const totalLabel = document.getElementById("summaryTotalInputLabel");
-            const pctTotal = document.getElementById("pctTotalInput");
-            const pctReady = document.getElementById("pctReadyVal");
-            const pctPending = document.getElementById("pctPendingVal");
-            const barReady = document.getElementById("barReadyPct");
-            const barPending = document.getElementById("barPendingPct");
-            const partialEl = document.getElementById("partialWoSummary");
-
-            if (totalLabel) totalLabel.innerText = `Total Input: ${totalItems} Item`;
-            if (pctTotal) pctTotal.innerText = `${totalItems} Item (100%)`;
-            if (pctReady) pctReady.innerText = `${readyItems} Item (${readyPct}%)`;
-            if (pctPending) pctPending.innerText = `${pendingItems} Item (${pendingPct}%)`;
-            if (barReady) barReady.style.width = `${readyPct}%`;
-            if (barPending) barPending.style.width = `${pendingPct}%`;
-
-            if (partialEl) {
-                partialEl.innerHTML = partialNotes.length > 0
-                    ? `<strong>WO Partial (terpisah &amp; terdeteksi kurang part):</strong><br>${partialNotes.slice(0, 5).map(escapeHtml).join("<br>")}`
-                    : "";
+                partialEl.innerHTML = partialNotes.length > 0 ? `<strong>WO Partial:</strong><br>${partialNotes.slice(0, 5).map(escapeHtml).join("<br>")}` : "";
             }
         }
-
         function renderWarehouseSpotlight(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
             const whRows = rows.filter(isPendingWarehouse);
-
             const uniqueMap = new Map();
-            whRows.forEach(function (it) {
+            whRows.forEach(it => {
                 const woKey = normalizeWoKey(it.wo);
                 if (!woKey) return;
-
-                const currentAging = Number(it.aging);
-                const existing = uniqueMap.get(woKey);
-
-                if (!existing) {
-                    uniqueMap.set(woKey, {
-                        wo: woKey,
-                        customer: it.customer || it.name || "-",
-                        aging: Number.isFinite(currentAging) ? currentAging : null,
-                        itemCount: 1
-                    });
-                } else {
-                    existing.itemCount += 1;
-                    if (Number.isFinite(currentAging)) {
-                        existing.aging = existing.aging === null
-                            ? currentAging
-                            : Math.max(existing.aging, currentAging);
-                    }
-                }
+                const age = Number(it.aging);
+                const ex = uniqueMap.get(woKey);
+                if (!ex) uniqueMap.set(woKey, { wo: woKey, customer: it.customer || it.name || "-", aging: Number.isFinite(age) ? age : null, itemCount: 1 });
+                else { ex.itemCount += 1; if (Number.isFinite(age)) ex.aging = ex.aging === null ? age : Math.max(ex.aging, age); }
             });
-
-            const uniqueItems = Array.from(uniqueMap.values()).sort(function (a, b) {
-                const ageA = a.aging !== null ? a.aging : -1;
-                const ageB = b.aging !== null ? b.aging : -1;
-                return ageB - ageA;
-            });
-
-            const totalUnique = new Set(
-                rows.map(function (r) { return normalizeWoKey(r.wo); }).filter(Boolean)
-            ).size || 1;
-            const pct = Math.min(100, Math.round((uniqueItems.length / totalUnique) * 100));
-
-            const statWh = document.getElementById("statPendingWH");
-            if (statWh) statWh.innerText = uniqueItems.length;
-
-            const bar = document.getElementById("whProgressBar");
-            if (bar) bar.style.width = `${pct}%`;
-
+            const uniqueItems = Array.from(uniqueMap.values()).sort((a, b) => (b.aging ?? -1) - (a.aging ?? -1));
+            const totalUnique = new Set(rows.map(r => normalizeWoKey(r.wo)).filter(Boolean)).size || 1;
+            document.getElementById("statPendingWH").innerText = uniqueItems.length;
+            document.getElementById("whProgressBar").style.width = `${Math.min(100, Math.round((uniqueItems.length / totalUnique) * 100))}%`;
             const listEl = document.getElementById("whSpotlightList");
-            if (!listEl) return;
-
-            if (uniqueItems.length === 0) {
-                listEl.innerHTML = "Tidak ada item Pending Warehouse saat ini.";
-                return;
-            }
-
-            const topItems = uniqueItems.slice(0, 5);
-            listEl.innerHTML = topItems.map(function (it) {
-                const agingText = it.aging !== null ? `${it.aging} hr` : "- hr";
-                const countLabel = it.itemCount > 1 ? ` (${it.itemCount} line)` : "";
-                return `
-                    <div class="wh-row">
-                        <span><strong>WO ${escapeHtml(it.wo)}</strong> · ${escapeHtml(it.customer)}${escapeHtml(countLabel)}</span>
-                        <span class="aging-pill">Aging: ${escapeHtml(agingText)}</span>
-                    </div>
-                `;
-            }).join("") + (uniqueItems.length > 5
-                ? `<div style="margin-top:8px; font-size:0.78rem; color:#64748b;">+${uniqueItems.length - 5} WO Pending Warehouse lainnya.</div>`
-                : "");
+            if (!uniqueItems.length) { listEl.innerHTML = "Tidak ada item Pending Warehouse saat ini."; return; }
+            listEl.innerHTML = uniqueItems.slice(0, 5).map(it => `<div class="wh-row"><span><strong>WO ${escapeHtml(it.wo)}</strong> · ${escapeHtml(it.customer)}${it.itemCount > 1 ? ` (${it.itemCount} line)` : ""}</span><span class="aging-pill">Aging: ${it.aging !== null ? `${it.aging} hr` : "- hr"}</span></div>`).join("");
         }
-
         async function fetchPartsFromCloud() {
-            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "PASTE_URL_WEB_APP_KAMU_DI_SINI") {
-                console.warn("APPS_SCRIPT_URL belum diisi.");
-                return [];
-            }
             try {
                 const endpoint = `${APPS_SCRIPT_URL}${APPS_SCRIPT_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
                 const res = await fetch(endpoint);
                 const json = await res.json();
-
                 if (json && (json.ok === true || json.status === "ok")) {
                     if (Array.isArray(json.masterWO)) {
                         masterWoRowsRaw = json.masterWO;
                         masterWoMap = buildMasterWoMap(json.masterWO);
                         populateMasterWoDatalist(masterWoMap);
-                    } else if (json.masterWo && typeof json.masterWo === "object") {
-                        masterWoMap = json.masterWo;
-                        populateMasterWoDatalist(masterWoMap);
                     }
-
-                    if (Array.isArray(json.masterPending) && json.masterPending.length > 0) {
-                        masterPendingRows = json.masterPending.map(item => {
-                            const woKey = normalizeWoKey(item.wo);
-                            const fallbackItems = Array.isArray(masterWoMap[woKey]) ? masterWoMap[woKey] : [];
-                            const items = (Array.isArray(item.items) && item.items.length > 0)
-                                ? item.items
-                                : fallbackItems;
-                            return { ...item, wo: woKey, items };
-                        });
-                    } else if (masterWoRowsRaw.length > 0) {
-                        masterPendingRows = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
-                    } else {
-                        masterPendingRows = [];
-                    }
-
-                    const baseParts = Array.isArray(json.data) && json.data.length > 0
-                        ? json.data.slice()
-                        : [];
-
-                    const deduped = deduplicatePartsByWo(baseParts).map(item => {
-                        const resolvedItems = resolvePartsForCard(item);
-                        return { ...item, items: resolvedItems };
-                    });
-
+                    masterPendingRows = Array.isArray(json.masterPending) ? json.masterPending : buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
+                    cachedSummaryStats = (json.summaryStats && typeof json.summaryStats.total === "number") ? json.summaryStats : null;
+                    const deduped = deduplicatePartsByWo(Array.isArray(json.data) ? json.data : []).map(item => ({ ...item, items: resolvePartsForCard(item) }));
                     cachedParts = deduped;
                     return deduped;
                 }
@@ -1659,408 +822,153 @@
                 return [];
             }
         }
-
         function updateStats(parts) {
             const uniqueParts = deduplicatePartsByWo(parts);
-            const readyWos = new Set();
-            const pendingWos = new Set();
-
+            const readyWos = new Set(), pendingWos = new Set();
             uniqueParts.forEach(p => {
                 const woKey = normalizeWoKey(p.wo);
                 if (!woKey) return;
-                const statusLower = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
-                if (statusLower === "ready" || statusLower === "full") {
-                    readyWos.add(woKey);
-                } else if (statusLower === "pending") {
-                    pendingWos.add(woKey);
-                }
+                const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
+                if (st === "ready" || st === "full") readyWos.add(woKey);
+                else if (st === "pending") pendingWos.add(woKey);
             });
-
             document.getElementById("statTotalReady").innerText = readyWos.size;
             document.getElementById("statPendingSJ").innerText = pendingWos.size;
             renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : uniqueParts);
             renderSparepartPercentageSummary(uniqueParts);
         }
-
         function renderCardList(parts) {
             const listContainer = document.getElementById("sparepartList");
             const noResultsEl = document.getElementById("noResults");
             noResultsEl.style.display = "none";
             listContainer.innerHTML = "";
-
-            if (!Array.isArray(parts) || parts.length === 0) {
-                noResultsEl.style.display = "block";
-                noResultsEl.innerText = "Data sparepart atau No. Order tidak ditemukan.";
-                return;
-            }
-
+            if (!Array.isArray(parts) || parts.length === 0) { noResultsEl.style.display = "block"; return; }
             parts.forEach(item => {
-                const statusLower = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
-                const isReady = statusLower === "ready" || statusLower === "full";
-                const isPendingWhFlag = (pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0";
-                const badgeClass = isReady ? "sj-ready" : "sj-pending";
-                const badgeText = isReady
-                    ? `<i class="fa-solid fa-circle-check"></i> Part Ready`
-                    : `<i class="fa-solid fa-triangle-exclamation"></i> Pending WareHouse/Belum ready`;
-                const cardClass = isReady ? "card" : "card pending-card";
-
+                const st = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
+                const isReady = st === "ready" || st === "full";
                 const woKey = normalizeWoKey(item.wo);
-                const masterItems = Array.isArray(masterWoMap[woKey]) ? masterWoMap[woKey] : [];
-                const fallbackType = masterItems[0] ? String(masterItems[0].typeTransaksi || "").trim() : "";
-                const typeTransaksiVal = String(item.typeTransaksi || fallbackType || "-").trim();
-
+                const masterItems = masterWoMap[woKey] || [];
+                const typeTransaksiVal = String(item.typeTransaksi || (masterItems[0]?.typeTransaksi) || "-").trim();
                 const partList = resolvePartsForCard(item);
-                const partialInfo = computePartialSummaryForWo(item.wo, item);
+                const picVal = item.picAmbil || item.pic || "-";
+                const tglAmbilVal = item.tanggalAmbilWorkshop || "";
+                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""}`.toLowerCase();
+                const rawImg1 = item.photo1 || "", rawImg2 = item.photo2 || "";
+                const hasImg1 = isValidImageSrc(rawImg1), hasImg2 = isValidImageSrc(rawImg2);
 
-                const missingBoxHTML = partialInfo.missingItems.length > 0 ? `
-                    <div class="part-items-box" style="border-color:#f59e0b; background:#fffbeb;">
-                        <div class="part-items-title" style="color:#b45309;">
-                            ⚠️ Part Kurang / Belum Ready (${partialInfo.missingItems.length} dari ${partialInfo.totalCount} Item):
-                        </div>
-                        ${partialInfo.missingItems.map((m, idx) => `
-                            <div class="part-item-row">
-                                <div class="part-col-left">${idx + 1}. ${escapeHtml(m.partNumber)}</div>
-                                <div class="part-col-center">${escapeHtml(m.name)}</div>
-                                <div class="part-col-right">Kurang: ${escapeHtml(String(m.lackQty))} (${escapeHtml(String(m.readyQty))}/${escapeHtml(String(m.orderQty))})</div>
-                            </div>
-                        `).join("")}
-                    </div>
-                ` : "";
-
-                const itemsTextForSearch = partList
-                    .map(p => `${p.name || ""} ${p.partNumber || ""} ${p.qty || ""}`)
-                    .join(" ");
-                const formattedDate = formatSpbDate(item.spbDate);
-                const picVal = item.picAmbil || item.PIC || item.pic || "-";
-                const tglAmbilVal = item.tanggalAmbilWorkshop || item.Date || "";
-                const statusTextSearch = isReady ? "ready full" : "pending warehouse";
-                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${formattedDate} ${picVal} ${tglAmbilVal} ${itemsTextForSearch} ${item.location || ""} ${statusTextSearch}`.toLowerCase();
-
-                const itemsHTML = partList.length > 0
-                    ? partList.map((p, idx) => `
-                        <div class="part-item-row">
-                            <div class="part-col-left">${idx + 1}. ${escapeHtml(p.partNumber || "-")}</div>
-                            <div class="part-col-center">${escapeHtml(p.name || "-")}</div>
-                            <div class="part-col-right">Qty: ${escapeHtml(p.qty || "-")}</div>
-                        </div>
-                    `).join("")
-                    : `<div class="part-item-row" style="grid-template-columns:1fr; color:#64748b;">Belum ada rincian item part.</div>`;
-
-                const rawImg1 = item.photo1 || item.photo || "";
-                const rawImg2 = item.photo2 || "";
-                const hasImg1 = isValidImageSrc(rawImg1);
-                const hasImg2 = isValidImageSrc(rawImg2);
-                const caption1 = `Foto 1: Sparepart / Barang — ${item.wo || ""}`;
-                const caption2 = `Foto 2: Lokasi / Area Rak — ${item.wo || ""}`;
-
-                const imgGridHTML = (hasImg1 || hasImg2) ? `
-                    <div class="img-grid">
-                        ${hasImg1 ? `
-                            <div class="img-item">
-                                <div class="img-caption">Foto 1: Sparepart / Barang <span>Klik untuk perbesar</span></div>
-                                <img src="${escapeHtml(rawImg1)}" alt="Foto 1 Sparepart" onclick="openLightbox(this.src, '${escapeHtml(caption1)}')" onerror="this.closest('.img-item').style.display='none'">
-                            </div>
-                        ` : ""}
-                        ${hasImg2 ? `
-                            <div class="img-item">
-                                <div class="img-caption">Foto 2: Lokasi / Area Rak <span>Klik untuk perbesar</span></div>
-                                <img src="${escapeHtml(rawImg2)}" alt="Foto 2 Lokasi" onclick="openLightbox(this.src, '${escapeHtml(caption2)}')" onerror="this.closest('.img-item').style.display='none'">
-                            </div>
-                        ` : ""}
-                    </div>
-                ` : "";
-
-                const cardHTML = `
-                    <div class="${cardClass}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${isPendingWhFlag}">
+                listContainer.insertAdjacentHTML("beforeend", `
+                    <div class="card ${isReady ? "" : "pending-card"}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
                         <div class="card-header">
-                            <span class="po-badge"><i class="fa-solid fa-file-invoice"></i> PO: ${escapeHtml(item.poNumber || "-")}</span>
-                            <span class="status-sj ${badgeClass}">${badgeText}</span>
+                            <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
+                            <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : "Pending Warehouse"}</span>
                         </div>
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
                         <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
-                        <div class="info-row"><span class="info-label">PO Number:</span> ${escapeHtml(item.poNumber || "-")}</div>
-                        <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate || formattedDate))}</div>
+                        <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate))}</div>
                         <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location || "-")}</span></div>
                         <div class="info-row"><span class="info-label">PIC:</span> ${escapeHtml(picVal)}</div>
                         <div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
                         <div class="part-items-box">
                             <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
-                            ${itemsHTML}
+                            ${partList.map((p, idx) => `<div class="part-item-row"><div class="part-col-left">${idx + 1}. ${escapeHtml(p.partNumber || "-")}</div><div class="part-col-center">${escapeHtml(p.name || "-")}</div><div class="part-col-right">Qty: ${escapeHtml(p.qty || "-")}</div></div>`).join("")}
                         </div>
-                        ${imgGridHTML}
-                        ${missingBoxHTML}
+                        ${(hasImg1 || hasImg2) ? `<div class="img-grid">${hasImg1 ? `<div class="img-item"><div class="img-caption">Foto 1</div><img src="${escapeHtml(rawImg1)}" onclick="openLightbox(this.src, 'Foto 1')"></div>` : ""}${hasImg2 ? `<div class="img-item"><div class="img-caption">Foto 2</div><img src="${escapeHtml(rawImg2)}" onclick="openLightbox(this.src, 'Foto 2')"></div>` : ""}</div>` : ""}
                     </div>
-                `;
-                listContainer.insertAdjacentHTML("beforeend", cardHTML);
+                `);
             });
         }
-
         async function openPendingWarehouse() {
             pendingWarehouseOnly = true;
             switchPage("searchView", true);
-
-            const inp = document.getElementById("searchInput");
-            if (inp) inp.value = "";
-            const typeSel = document.getElementById("filterTypeTransaksi");
-            if (typeSel) typeSel.value = "";
-
-            const listContainer = document.getElementById("sparepartList");
-            const noResultsEl = document.getElementById("noResults");
-            if (noResultsEl) noResultsEl.style.display = "none";
-            if (listContainer) {
-                listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Memuat daftar Pending Warehouse...</div>';
-            }
-
             const parts = await fetchPartsFromCloud();
-            populateTypeTransaksiDropdowns();
             updateStats(parts);
-
-            const builtCards = buildPendingWarehouseCardsFromMaster(masterWoRowsRaw);
-            const whCards = deduplicatePartsByWo(builtCards.map(item => {
-                const woKey = normalizeWoKey(item.wo);
-                const cloudMatch = cachedParts.find(c => normalizeWoKey(c.wo) === woKey);
-                return {
-                    ...item,
-                    poNumber: cloudMatch?.poNumber || item.poNumber || "-",
-                    location: cloudMatch?.location || "MasterWO",
-                    picAmbil: cloudMatch?.picAmbil || item.picAmbil || "-",
-                    tanggalAmbilWorkshop: cloudMatch?.tanggalAmbilWorkshop || "",
-                    photo1: cloudMatch?.photo1 || "",
-                    photo2: cloudMatch?.photo2 || "",
-                    items: resolvePartsForCard({ ...item, wo: woKey })
-                };
-            }));
-
-            renderCardList(whCards);
+            renderCardList(buildPendingWarehouseCardsFromMaster(masterWoRowsRaw));
             filterSpareparts();
         }
-
         async function renderParts() {
             pendingWarehouseOnly = false;
             const listContainer = document.getElementById("sparepartList");
-            const noResultsEl = document.getElementById("noResults");
-            noResultsEl.style.display = "none";
             listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Mengambil data dari cloud...</div>';
-
             const parts = await fetchPartsFromCloud();
             populateTypeTransaksiDropdowns();
-
-            if (parts.length === 0) {
-                listContainer.innerHTML = "";
-                noResultsEl.style.display = "block";
-                noResultsEl.innerText = "Belum ada data sparepart di database terpusat.";
-                updateStats([]);
-                return;
-            }
-
             renderCardList(parts);
             updateStats(parts);
             filterSpareparts();
         }
-
         function previewSelectedPhoto(event, slot) {
             const file = event.target.files[0];
-            const previewBox = document.getElementById(`photoPreviewBox${slot}`);
-            const previewImg = document.getElementById(`photoPreviewImg${slot}`);
-
-            if (!file) {
-                if (slot === 1) uploadedPhoto1Base64 = "";
-                if (slot === 2) uploadedPhoto2Base64 = "";
-                previewBox.style.display = "none";
-                return;
-            }
-
+            const box = document.getElementById(`photoPreviewBox${slot}`);
+            const imgEl = document.getElementById(`photoPreviewImg${slot}`);
+            if (!file) { if (slot === 1) uploadedPhoto1Base64 = ""; else uploadedPhoto2Base64 = ""; box.style.display = "none"; return; }
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = e => {
                 const img = new Image();
-                img.onload = function() {
-                    const maxWidth = 550;
-                    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+                img.onload = () => {
+                    const scale = img.width > 550 ? 550 / img.width : 1;
                     const canvas = document.createElement("canvas");
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                    const compressedBase64 = canvas.toDataURL("image/jpeg", 0.45);
-                    if (slot === 1) uploadedPhoto1Base64 = compressedBase64;
-                    if (slot === 2) uploadedPhoto2Base64 = compressedBase64;
-
-                    previewImg.src = compressedBase64;
-                    previewBox.style.display = "block";
+                    canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+                    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const b64 = canvas.toDataURL("image/jpeg", 0.45);
+                    if (slot === 1) uploadedPhoto1Base64 = b64; else uploadedPhoto2Base64 = b64;
+                    imgEl.src = b64; box.style.display = "block";
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
-
         async function handleAddPart(event) {
             event.preventDefault();
-
-            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "PASTE_URL_WEB_APP_KAMU_DI_SINI") {
-                alert("URL Web App Apps Script belum diisi di kode HTML.");
-                return;
-            }
-
-            const submitBtn = document.querySelector(".btn-submit");
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Cloud...';
-
-            const collectedItems = currentChecklistItems
-                .filter(item => item.checked)
-                .map(item => ({
-                    name: item.name,
-                    partNumber: item.partNumber,
-                    qty: item.qty
-                }));
-
-            const uncheckedItems = currentChecklistItems
-                .filter(item => !item.checked)
-                .map(item => ({
-                    name: item.name,
-                    partNumber: item.partNumber,
-                    qty: item.qty
-                }));
-
-            if (collectedItems.length === 0) {
-                alert("Centang minimal 1 item sparepart pada daftar checklist.");
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar';
-                return;
-            }
-
-            const payloadDasar = {
+            const collectedItems = currentChecklistItems.filter(i => i.checked).map(i => ({ name: i.name, partNumber: i.partNumber, qty: i.qty }));
+            if (!collectedItems.length) { alert("Centang minimal 1 item sparepart."); return; }
+            const payload = {
                 id: Date.now(),
                 wo: normalizeWoKey(document.getElementById("inputWO").value),
                 typeTransaksi: document.getElementById("inputTypeTransaksi").value.trim(),
                 poNumber: document.getElementById("inputPO").value.trim(),
                 spbDate: document.getElementById("inputSpbDate").value.trim(),
                 sjStatus: document.getElementById("inputStatusSJ").value,
+                picAmbil: document.getElementById("picAmbil").value.trim(),
+                tanggalAmbilWorkshop: document.getElementById("tanggalAmbilWorkshop").value,
                 items: collectedItems,
-                missingItems: uncheckedItems,
-                isPartial: collectedItems.length > 0 && uncheckedItems.length > 0,
                 location: document.getElementById("inputLocation").value.trim(),
                 photo1: uploadedPhoto1Base64 || "",
                 photo2: uploadedPhoto2Base64 || ""
             };
-            const newOrder = typeof ambilPayloadTambahan === "function"
-                ? ambilPayloadTambahan(payloadDasar)
-                : payloadDasar;
-
-            try {
-                await fetch(APPS_SCRIPT_URL, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(newOrder)
-                });
-
-                alert(`Berhasil menyimpan ${collectedItems.length} item part terpilih untuk order ${newOrder.wo} ke database cloud!`);
-
-                document.getElementById("addPartForm").reset();
-                if (elPicAmbil) elPicAmbil.value = "";
-                if (elTglAmbil) elTglAmbil.value = "";
-                if (elNote) elNote.value = "";
-                resetChecklistForm();
-                uploadedPhoto1Base64 = "";
-                uploadedPhoto2Base64 = "";
-                document.getElementById("photoPreviewBox1").style.display = "none";
-                document.getElementById("photoPreviewBox2").style.display = "none";
-
-                switchPage("searchView");
-                renderParts();
-            } catch (err) {
-                alert("Gagal menyimpan data ke cloud: " + err.message);
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar';
-            }
+            await fetch(APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            alert("Berhasil menyimpan ke cloud.");
+            document.getElementById("addPartForm").reset();
+            resetChecklistForm();
+            switchPage("searchView");
+            renderParts();
         }
-
-        function onSearchInput() {
-            const val = (document.getElementById("searchInput").value || "").trim();
-            if (val) pendingWarehouseOnly = false;
-            filterSpareparts();
-        }
-
+        function onSearchInput() { if ((document.getElementById("searchInput").value || "").trim()) pendingWarehouseOnly = false; filterSpareparts(); }
         function filterSpareparts() {
             const input = (document.getElementById("searchInput").value || "").toLowerCase().trim();
             const typeFilter = (document.getElementById("filterTypeTransaksi").value || "").toLowerCase();
             const cards = document.getElementsByClassName("card");
-            let visibleCount = 0;
-
+            let visible = 0;
             for (let i = 0; i < cards.length; i++) {
-                const searchData = cards[i].getAttribute("data-search") || "";
-                const cardType = cards[i].getAttribute("data-type") || "";
-                const isPendingWhCard = cards[i].getAttribute("data-pending-wh") === "1";
-
-                const matchText = !input || searchData.includes(input);
-                const matchType = !typeFilter || cardType === typeFilter;
-                const matchWh = !pendingWarehouseOnly || isPendingWhCard;
-
-                if (matchText && matchType && matchWh) {
-                    cards[i].style.display = "";
-                    visibleCount++;
-                } else {
-                    cards[i].style.display = "none";
-                }
+                const match = (!input || (cards[i].getAttribute("data-search") || "").includes(input))
+                    && (!typeFilter || (cards[i].getAttribute("data-type") || "") === typeFilter)
+                    && (!pendingWarehouseOnly || cards[i].getAttribute("data-pending-wh") === "1");
+                cards[i].style.display = match ? "" : "none";
+                if (match) visible++;
             }
-
-            document.getElementById("noResults").style.display = visibleCount === 0 ? "block" : "none";
+            document.getElementById("noResults").style.display = visible === 0 ? "block" : "none";
         }
-
-        function escapeHtml(text) {
-            const div = document.createElement("div");
-            div.textContent = String(text ?? "");
-            return div.innerHTML;
-        }
-
+        function escapeHtml(text) { const d = document.createElement("div"); d.textContent = String(text ?? ""); return d.innerHTML; }
         function updateGreeting() {
-            const now = new Date();
-            const hours = now.getHours();
-            let greeting = "Selamat Pagi, Tim! 👋";
-
-            if (hours >= 11 && hours < 15) greeting = "Selamat Siang, Tim! 👋";
-            else if (hours >= 15 && hours < 18) greeting = "Selamat Sore, Tim! 👋";
-            else if (hours >= 18 || hours < 4) greeting = "Selamat Malam, Tim! 👋";
-
-            document.getElementById("greetingText").innerText = greeting;
+            const now = new Date(), h = now.getHours();
+            document.getElementById("greetingText").innerText = h >= 11 && h < 15 ? "Selamat Siang, Tim! 👋" : h >= 15 && h < 18 ? "Selamat Sore, Tim! 👋" : h >= 18 || h < 4 ? "Selamat Malam, Tim! 👋" : "Selamat Pagi, Tim! 👋";
             document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID");
         }
-
         function switchPage(pageId, skipRender = false) {
-            if (pageId !== "searchView") {
-                pendingWarehouseOnly = false;
-            }
-            const pages = document.querySelectorAll(".page-view");
-            pages.forEach(page => page.classList.remove("active"));
+            if (pageId !== "searchView") pendingWarehouseOnly = false;
+            document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
             document.getElementById(pageId).classList.add("active");
             window.scrollTo(0, 0);
-            if (!skipRender && (pageId === "searchView" || pageId === "homeView" || pageId === "inputView")) {
-                renderParts();
-            }
+            if (!skipRender && (pageId === "searchView" || pageId === "homeView" || pageId === "inputView")) renderParts();
         }
-
-        const elNote = document.getElementById("noteSparepart");
-        const elPicAmbil = document.getElementById("picAmbil");
-        const elTglAmbil = document.getElementById("tanggalAmbilWorkshop");
-
-        function siapkanFormTambahan(item = {}) {
-            if (elNote) elNote.value = item.note || "";
-            if (elPicAmbil) elPicAmbil.value = item.picAmbil || "";
-            if (elTglAmbil) elTglAmbil.value = item.tanggalAmbilWorkshop || "";
-        }
-
-        function ambilPayloadTambahan(dataDasar = {}) {
-            return {
-                ...dataDasar,
-                note: elNote ? elNote.value.trim() : "",
-                picAmbil: elPicAmbil ? elPicAmbil.value.trim() : "",
-                tanggalAmbilWorkshop: elTglAmbil ? elTglAmbil.value : ""
-            };
-        }
-
         setInterval(updateGreeting, 1000);
         updateGreeting();
         populateTypeTransaksiDropdowns();
