@@ -516,7 +516,6 @@
         let cachedSummaryStats = null;
 
         function normalizeWoKey(val) { return String(val || "").replace(/\s+/g, "").trim().toUpperCase(); }
-        function normalizePartKey(p) { return `${String(p.partNumber || "").trim().toUpperCase()}__${String(p.name || p.partName || "").trim().toUpperCase()}`; }
         function isValidImageSrc(val) {
             if (!val || typeof val !== "string") return false;
             const s = val.trim();
@@ -531,11 +530,6 @@
         function closeLightbox() {
             document.getElementById("lightboxModal").classList.remove("active");
             document.getElementById("lightboxImg").src = "";
-        }
-        function formatSpbDate(dateStr) {
-            if (!dateStr) return "-";
-            const parts = String(dateStr).split("T")[0].split("-");
-            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
         }
         function formatTanggalSaja(val) {
             if (!val) return "-";
@@ -715,69 +709,37 @@
             if (pendingMatch && Array.isArray(pendingMatch.items) && pendingMatch.items.length > 0) return pendingMatch.items;
             return [];
         }
-        function computePartialSummaryForWo(woKey, savedItem) {
-            const key = normalizeWoKey(woKey);
-            const masterRows = Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw.filter(r => normalizeWoKey(r.wo) === key) : [];
-            if (masterRows.length === 0) return { isPartial: false, readyCount: 0, totalCount: 0, missingItems: [] };
-            const readyMap = new Map();
-            (Array.isArray(savedItem?.items) ? savedItem.items : []).forEach(it => {
-                const k = normalizePartKey(it);
-                const qty = Number(it.qty || 0);
-                readyMap.set(k, (readyMap.get(k) || 0) + (Number.isFinite(qty) ? qty : 0));
-            });
-            const missingItems = [];
-            let readyLines = 0;
-            masterRows.forEach(r => {
-                const orderQty = Number(r.orderQty || 0);
-                const supplySheetQty = Number(r.supplyQty || 0);
-                const statusSheet = String(r.statusSheet || "").trim().toLowerCase();
-                const k = normalizePartKey({ partNumber: r.partNumber, name: r.partName });
-                const matchedReadyQty = readyMap.has(k) ? readyMap.get(k) : supplySheetQty;
-                if (statusSheet === "full" || (orderQty > 0 && matchedReadyQty >= orderQty)) readyLines++;
-                else missingItems.push({ partNumber: r.partNumber || "-", name: r.partName || "-", orderQty: orderQty || 1, readyQty: matchedReadyQty || 0, lackQty: orderQty > 0 ? Math.max(1, orderQty - matchedReadyQty) : 1 });
-            });
-            return { isPartial: missingItems.length > 0 && readyLines > 0, readyCount: readyLines, totalCount: masterRows.length, missingItems };
-        }
-        function renderSparepartPercentageSummary(parts) {
-            let totalWo = 0, readyWo = 0, pendingWo = 0, readyPct = 0, pendingPct = 0;
+        function renderSparepartPercentageSummary() {
+            let total = 0, ready = 0, pending = 0, readyPct = 0, pendingPct = 0;
+
             if (cachedSummaryStats && typeof cachedSummaryStats.total === "number") {
-                totalWo = Number(cachedSummaryStats.total || 0);
-                readyWo = Number(cachedSummaryStats.ready || 0);
-                pendingWo = Number(cachedSummaryStats.pending || 0);
+                total = Number(cachedSummaryStats.total || 0);
+                ready = Number(cachedSummaryStats.ready || 0);
+                pending = Number(cachedSummaryStats.pending || 0);
                 readyPct = Number(cachedSummaryStats.readyPct || 0);
                 pendingPct = Number(cachedSummaryStats.pendingPct || 0);
             } else {
-                const uniqueParts = deduplicatePartsByWo(parts);
-                totalWo = uniqueParts.length;
-                uniqueParts.forEach(p => {
-                    const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
-                    if (st === "ready" || st === "full") readyWo++;
-                    else pendingWo++;
-                });
-                readyPct = totalWo > 0 ? Math.round((readyWo / totalWo) * 100) : 0;
-                pendingPct = totalWo > 0 ? Math.max(0, 100 - readyPct) : 0;
+                ready = Number(document.getElementById("statTotalReady").innerText) || 0;
+                const pendingWh = Number(document.getElementById("statPendingWH").innerText) || 0;
+                const pendingAdm = Number(document.getElementById("statPendingSJ").innerText) || 0;
+                const uniqueMasterWo = new Set(
+                    (Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw : [])
+                        .map(r => normalizeWoKey(r.wo))
+                        .filter(Boolean)
+                ).size;
+                pending = pendingWh + pendingAdm;
+                total = Math.max(uniqueMasterWo, ready + pending);
+                readyPct = total > 0 ? Math.round((ready / total) * 100) : 0;
+                pendingPct = total > 0 ? Math.max(0, 100 - readyPct) : 0;
             }
-            document.getElementById("summaryTotalInputLabel").innerText = `Total Input: ${totalWo} WO`;
-            document.getElementById("pctTotalInput").innerText = `${totalWo} WO (100%)`;
-            document.getElementById("pctReadyVal").innerText = `${readyWo} WO (${readyPct}%)`;
-            document.getElementById("pctPendingVal").innerText = `${pendingWo} WO (${pendingPct}%)`;
+
+            document.getElementById("summaryTotalInputLabel").innerText = `Total Input: ${total} WO`;
+            document.getElementById("pctTotalInput").innerText = `${total} WO (100%)`;
+            document.getElementById("pctReadyVal").innerText = `${ready} WO (${readyPct}%)`;
+            document.getElementById("pctPendingVal").innerText = `${pending} WO (${pendingPct}%)`;
             document.getElementById("barReadyPct").style.width = `${readyPct}%`;
             document.getElementById("barPendingPct").style.width = `${pendingPct}%`;
-
-            const partialEl = document.getElementById("partialWoSummary");
-            if (partialEl) {
-                const savedByWo = new Map();
-                deduplicatePartsByWo(parts).forEach(p => { const k = normalizeWoKey(p.wo); if (k) savedByWo.set(k, p); });
-                const woKeys = Array.from(new Set((Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw : []).map(r => normalizeWoKey(r.wo)).filter(Boolean)));
-                const partialNotes = [];
-                woKeys.forEach(woKey => {
-                    const summary = computePartialSummaryForWo(woKey, savedByWo.get(woKey));
-                    if (summary.isPartial) {
-                        partialNotes.push(`WO ${woKey}: ${summary.readyCount}/${summary.totalCount} ready → kurang: ${summary.missingItems.map(m => `${m.partNumber} (${m.name}, kurang ${m.lackQty})`).join(", ")}`);
-                    }
-                });
-                partialEl.innerHTML = partialNotes.length > 0 ? `<strong>WO Partial:</strong><br>${partialNotes.slice(0, 5).map(escapeHtml).join("<br>")}` : "";
-            }
+            document.getElementById("partialWoSummary").innerHTML = "";
         }
         function renderWarehouseSpotlight(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
@@ -835,7 +797,7 @@
             document.getElementById("statTotalReady").innerText = readyWos.size;
             document.getElementById("statPendingSJ").innerText = pendingWos.size;
             renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : uniqueParts);
-            renderSparepartPercentageSummary(uniqueParts);
+            renderSparepartPercentageSummary();
         }
         function renderCardList(parts) {
             const listContainer = document.getElementById("sparepartList");
