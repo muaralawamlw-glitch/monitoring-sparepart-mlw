@@ -120,6 +120,58 @@
             font-weight: 600;
         }
 
+        /* SUMMARY PERSENTASE TOTAL 100% */
+        .summary-percent-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            border-left: 6px solid #0f172a;
+        }
+        .percent-bar-wrap {
+            display: flex;
+            width: 100%;
+            height: 14px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #e2e8f0;
+            margin: 10px 0 12px;
+        }
+        .percent-seg-ready {
+            background: #16a34a;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .percent-seg-pending {
+            background: #dc2626;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .percent-legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+        @media (max-width: 600px) {
+            .percent-legend {
+                grid-template-columns: 1fr;
+            }
+        }
+        .percent-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+        .percent-box strong {
+            display: block;
+            font-size: 1rem;
+            color: #0f172a;
+        }
+
         /* SPOTLIGHT PENDING WAREHOUSE */
         .spotlight-card {
             background: rgba(255, 255, 255, 0.95);
@@ -796,6 +848,35 @@
                 <div id="whSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending Warehouse...</div>
             </div>
 
+            <div class="summary-percent-card">
+                <div class="spotlight-header">
+                    <div>
+                        <div class="spotlight-eyebrow">Summary Sparepart · Total 100%</div>
+                        <h3 class="spotlight-title">Persentase Ready vs Pending Sparepart</h3>
+                    </div>
+                    <span class="aging-pill" id="summaryTotalInputLabel">Total Input: 0 Item</span>
+                </div>
+                <div class="percent-bar-wrap">
+                    <div class="percent-seg-ready" id="barReadyPct" style="width: 0%;"></div>
+                    <div class="percent-seg-pending" id="barPendingPct" style="width: 0%;"></div>
+                </div>
+                <div class="percent-legend">
+                    <div class="percent-box">
+                        <span style="color:#475569;">Total Diinput</span>
+                        <strong id="pctTotalInput">0 Item (100%)</strong>
+                    </div>
+                    <div class="percent-box">
+                        <span style="color:#15803d;">Ready / Terpenuhi</span>
+                        <strong id="pctReadyVal">0 Item (0%)</strong>
+                    </div>
+                    <div class="percent-box">
+                        <span style="color:#b91c1c;">Pending Sparepart</span>
+                        <strong id="pctPendingVal">0 Item (0%)</strong>
+                    </div>
+                </div>
+                <div id="partialWoSummary" style="margin-top:10px; font-size:0.8rem; color:#92400e;"></div>
+            </div>
+
             <div class="menu-title">Menu Utama System</div>
             <div class="menu-grid">
                 <div class="menu-card" onclick="switchPage('searchView')">
@@ -1002,6 +1083,12 @@
 
         function normalizeWoKey(val) {
             return String(val || "").replace(/\s+/g, "").trim().toUpperCase();
+        }
+
+        function normalizePartKey(p) {
+            const pn = String(p.partNumber || "").trim().toUpperCase();
+            const nm = String(p.name || p.partName || "").trim().toUpperCase();
+            return `${pn}__${nm}`;
         }
 
         function isValidImageSrc(val) {
@@ -1329,6 +1416,127 @@
             return [];
         }
 
+        function computePartialSummaryForWo(woKey, savedItem) {
+            const key = normalizeWoKey(woKey);
+            const masterRows = Array.isArray(masterWoRowsRaw)
+                ? masterWoRowsRaw.filter(r => normalizeWoKey(r.wo) === key)
+                : [];
+
+            if (masterRows.length === 0) {
+                return { isPartial: false, readyCount: 0, totalCount: 0, missingItems: [] };
+            }
+
+            const readyItems = Array.isArray(savedItem?.items) ? savedItem.items : [];
+            const readyMap = new Map();
+            readyItems.forEach(it => {
+                const k = normalizePartKey(it);
+                const qty = Number(it.qty || 0);
+                readyMap.set(k, (readyMap.get(k) || 0) + (Number.isFinite(qty) ? qty : 0));
+            });
+
+            const missingItems = [];
+            let totalLines = 0;
+            let readyLines = 0;
+
+            masterRows.forEach(r => {
+                const orderQty = Number(r.orderQty || 0);
+                const supplySheetQty = Number(r.supplyQty || 0);
+                const statusSheet = String(r.statusSheet || "").trim().toLowerCase();
+                const k = normalizePartKey({ partNumber: r.partNumber, name: r.partName });
+
+                totalLines++;
+                const matchedReadyQty = readyMap.has(k) ? readyMap.get(k) : supplySheetQty;
+                const isLineFull = statusSheet === "full" || (orderQty > 0 && matchedReadyQty >= orderQty);
+
+                if (isLineFull) {
+                    readyLines++;
+                } else {
+                    missingItems.push({
+                        partNumber: r.partNumber || "-",
+                        name: r.partName || "-",
+                        orderQty: orderQty || 1,
+                        readyQty: matchedReadyQty || 0,
+                        lackQty: orderQty > 0 ? Math.max(1, orderQty - matchedReadyQty) : 1
+                    });
+                }
+            });
+
+            return {
+                isPartial: missingItems.length > 0 && readyLines > 0,
+                readyCount: readyLines,
+                totalCount: totalLines,
+                missingItems
+            };
+        }
+
+        function renderSparepartPercentageSummary(parts) {
+            const uniqueParts = deduplicatePartsByWo(parts);
+            const savedByWo = new Map();
+            uniqueParts.forEach(p => {
+                const k = normalizeWoKey(p.wo);
+                if (k) savedByWo.set(k, p);
+            });
+
+            let totalItems = 0;
+            let readyItems = 0;
+            let pendingItems = 0;
+            const partialNotes = [];
+
+            const woKeys = Array.from(new Set(
+                (Array.isArray(masterWoRowsRaw) ? masterWoRowsRaw : [])
+                    .map(r => normalizeWoKey(r.wo))
+                    .filter(Boolean)
+            ));
+
+            if (woKeys.length > 0) {
+                woKeys.forEach(woKey => {
+                    const summary = computePartialSummaryForWo(woKey, savedByWo.get(woKey));
+                    totalItems += summary.totalCount;
+                    readyItems += summary.readyCount;
+                    pendingItems += summary.missingItems.length;
+
+                    if (summary.isPartial) {
+                        const kurangList = summary.missingItems
+                            .map(m => `${m.partNumber} (${m.name}, kurang ${m.lackQty})`)
+                            .join(", ");
+                        partialNotes.push(`WO ${woKey}: ${summary.readyCount}/${summary.totalCount} ready → kurang: ${kurangList}`);
+                    }
+                });
+            } else {
+                uniqueParts.forEach(p => {
+                    const count = Array.isArray(p.items) && p.items.length > 0 ? p.items.length : 1;
+                    const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
+                    totalItems += count;
+                    if (st === "ready" || st === "full") readyItems += count;
+                    else pendingItems += count;
+                });
+            }
+
+            const readyPct = totalItems > 0 ? Math.round((readyItems / totalItems) * 100) : 0;
+            const pendingPct = totalItems > 0 ? (100 - readyPct) : 0;
+
+            const totalLabel = document.getElementById("summaryTotalInputLabel");
+            const pctTotal = document.getElementById("pctTotalInput");
+            const pctReady = document.getElementById("pctReadyVal");
+            const pctPending = document.getElementById("pctPendingVal");
+            const barReady = document.getElementById("barReadyPct");
+            const barPending = document.getElementById("barPendingPct");
+            const partialEl = document.getElementById("partialWoSummary");
+
+            if (totalLabel) totalLabel.innerText = `Total Input: ${totalItems} Item`;
+            if (pctTotal) pctTotal.innerText = `${totalItems} Item (100%)`;
+            if (pctReady) pctReady.innerText = `${readyItems} Item (${readyPct}%)`;
+            if (pctPending) pctPending.innerText = `${pendingItems} Item (${pendingPct}%)`;
+            if (barReady) barReady.style.width = `${readyPct}%`;
+            if (barPending) barPending.style.width = `${pendingPct}%`;
+
+            if (partialEl) {
+                partialEl.innerHTML = partialNotes.length > 0
+                    ? `<strong>WO Partial (terpisah &amp; terdeteksi kurang part):</strong><br>${partialNotes.slice(0, 5).map(escapeHtml).join("<br>")}`
+                    : "";
+            }
+        }
+
         function renderWarehouseSpotlight(sourceRows) {
             const rows = Array.isArray(sourceRows) ? sourceRows : [];
             const whRows = rows.filter(isPendingWarehouse);
@@ -1471,6 +1679,7 @@
             document.getElementById("statTotalReady").innerText = readyWos.size;
             document.getElementById("statPendingSJ").innerText = pendingWos.size;
             renderWarehouseSpotlight(masterWoRowsRaw.length > 0 ? masterWoRowsRaw : uniqueParts);
+            renderSparepartPercentageSummary(uniqueParts);
         }
 
         function renderCardList(parts) {
@@ -1501,6 +1710,22 @@
                 const typeTransaksiVal = String(item.typeTransaksi || fallbackType || "-").trim();
 
                 const partList = resolvePartsForCard(item);
+                const partialInfo = computePartialSummaryForWo(item.wo, item);
+
+                const missingBoxHTML = partialInfo.missingItems.length > 0 ? `
+                    <div class="part-items-box" style="border-color:#f59e0b; background:#fffbeb;">
+                        <div class="part-items-title" style="color:#b45309;">
+                            ⚠️ Part Kurang / Belum Ready (${partialInfo.missingItems.length} dari ${partialInfo.totalCount} Item):
+                        </div>
+                        ${partialInfo.missingItems.map((m, idx) => `
+                            <div class="part-item-row">
+                                <div class="part-col-left">${idx + 1}. ${escapeHtml(m.partNumber)}</div>
+                                <div class="part-col-center">${escapeHtml(m.name)}</div>
+                                <div class="part-col-right">Kurang: ${escapeHtml(String(m.lackQty))} (${escapeHtml(String(m.readyQty))}/${escapeHtml(String(m.orderQty))})</div>
+                            </div>
+                        `).join("")}
+                    </div>
+                ` : "";
 
                 const itemsTextForSearch = partList
                     .map(p => `${p.name || ""} ${p.partNumber || ""} ${p.qty || ""}`)
@@ -1563,6 +1788,7 @@
                             ${itemsHTML}
                         </div>
                         ${imgGridHTML}
+                        ${missingBoxHTML}
                     </div>
                 `;
                 listContainer.insertAdjacentHTML("beforeend", cardHTML);
@@ -1689,6 +1915,14 @@
                     qty: item.qty
                 }));
 
+            const uncheckedItems = currentChecklistItems
+                .filter(item => !item.checked)
+                .map(item => ({
+                    name: item.name,
+                    partNumber: item.partNumber,
+                    qty: item.qty
+                }));
+
             if (collectedItems.length === 0) {
                 alert("Centang minimal 1 item sparepart pada daftar checklist.");
                 submitBtn.disabled = false;
@@ -1704,6 +1938,8 @@
                 spbDate: document.getElementById("inputSpbDate").value.trim(),
                 sjStatus: document.getElementById("inputStatusSJ").value,
                 items: collectedItems,
+                missingItems: uncheckedItems,
+                isPartial: collectedItems.length > 0 && uncheckedItems.length > 0,
                 location: document.getElementById("inputLocation").value.trim(),
                 photo1: uploadedPhoto1Base64 || "",
                 photo2: uploadedPhoto2Base64 || ""
