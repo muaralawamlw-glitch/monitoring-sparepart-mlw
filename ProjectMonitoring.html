@@ -397,7 +397,7 @@
         <div id="homeView" class="page-view active">
             <div class="welcome-card">
                 <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
-                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart, pantau Pending Warehouse, atau update SPB Date.</p>
+                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart, pantau Process in Warehouse, atau update SPB Date.</p>
             </div>
 
             <div class="stats-grid">
@@ -409,12 +409,12 @@
                 <div class="stat-box">
                     <i class="fa-solid fa-warehouse" style="color: #d97706;"></i>
                     <div class="stat-number" id="statPendingWH">0</div>
-                    <div class="stat-label">Pending Warehouse</div>
+                    <div class="stat-label">Process in Warehouse</div>
                 </div>
                 <div class="stat-box">
                     <i class="fa-solid fa-file-circle-exclamation" style="color: #dc2626;"></i>
                     <div class="stat-number" id="statPendingSJ">0</div>
-                    <div class="stat-label">Pending WS / Adm</div>
+                    <div class="stat-label">Pending Part</div>
                 </div>
             </div>
 
@@ -422,21 +422,21 @@
                 <div class="spotlight-header">
                     <div>
                         <div class="spotlight-eyebrow">Focus Monitor · Kolom R (STATUS) MasterWO</div>
-                        <h3 class="spotlight-title">Ringkasan Pending di Warehouse</h3>
+                        <h3 class="spotlight-title">Process in Warehouse</h3>
                     </div>
                     <button type="button" class="btn-refresh" onclick="openPendingWarehouse()">
                         <i class="fa-solid fa-filter"></i> Lihat Semua
                     </button>
                 </div>
                 <div class="wh-progress-track"><div class="wh-progress-fill" id="whProgressBar"></div></div>
-                <div id="whSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending Warehouse...</div>
+                <div id="whSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Process in Warehouse...</div>
             </div>
 
             <div class="spotlight-card adm-card">
                 <div class="spotlight-header">
                     <div>
-                        <div class="spotlight-eyebrow">Focus Monitor · DataSparepart (Pending WS / Adm)</div>
-                        <h3 class="spotlight-title">Ringkasan Pending WS / Adm &amp; Part Kurang</h3>
+                        <div class="spotlight-eyebrow">Focus Monitor · DataSparepart (Pending Part)</div>
+                        <h3 class="spotlight-title">Pending Part</h3>
                     </div>
                     <button type="button" class="btn-refresh" onclick="openPendingAdm()">
                         <i class="fa-solid fa-filter"></i> Lihat Semua
@@ -445,7 +445,7 @@
                 <div class="wh-progress-track">
                     <div class="wh-progress-fill" id="admProgressBar" style="background: linear-gradient(90deg, #ef4444, #b91c1c);"></div>
                 </div>
-                <div id="admSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending WS / Adm...</div>
+                <div id="admSpotlightList" style="font-size:0.84rem; color:#475569;">Memuat ringkasan Pending Part...</div>
             </div>
 
             <div class="summary-percent-card">
@@ -891,7 +891,7 @@
             if (!el) return;
 
             if (!list.length) {
-                el.innerHTML = "Tidak ada WO Pending WS / Adm saat ini.";
+                el.innerHTML = "Tidak ada WO Pending Part saat ini.";
                 return;
             }
 
@@ -965,7 +965,7 @@
             document.getElementById("statPendingWH").innerText = uniqueItems.length;
             document.getElementById("whProgressBar").style.width = `${Math.min(100, Math.round((uniqueItems.length / totalUnique) * 100))}%`;
             const listEl = document.getElementById("whSpotlightList");
-            if (!uniqueItems.length) { listEl.innerHTML = "Tidak ada item Pending Warehouse saat ini."; return; }
+            if (!uniqueItems.length) { listEl.innerHTML = "Tidak ada item Process in Warehouse saat ini."; return; }
             listEl.innerHTML = uniqueItems.slice(0, 5).map(it => `<div class="wh-row"><span><strong>WO ${escapeHtml(it.wo)}</strong> · ${escapeHtml(it.customer)}${it.itemCount > 1 ? ` (${it.itemCount} line)` : ""}</span><span class="aging-pill">Aging: ${it.aging !== null ? `${it.aging} hr` : "- hr"}</span></div>`).join("");
         }
         async function fetchPartsFromCloud() {
@@ -1032,7 +1032,7 @@
                         <div class="card-header">
                             <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : (pendingAdmOnly ? "Pending WS / Adm" : "Pending Warehouse")}</span>
+                                <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : (pendingAdmOnly ? "Pending Part" : "Process in Warehouse")}</span>
                                 <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
                                 </button>
