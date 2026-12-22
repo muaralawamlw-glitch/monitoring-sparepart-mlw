@@ -228,6 +228,21 @@
         }
         .btn-edit-wo:hover { background: #fde68a; }
 
+        .btn-done-wo {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #16a34a;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-done-wo:hover { background: #bbf7d0; }
+
         .edit-modal {
             display: none;
             position: fixed;
@@ -322,6 +337,7 @@
             border-radius: 12px; border-left: 6px solid #2563eb; padding: 16px;
         }
         .card.pending-card { border-left-color: #dc2626; }
+        .card.done-card { border-left-color: #0284c7; }
         .card-header {
             display: flex; justify-content: space-between; align-items: center;
             border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;
@@ -330,9 +346,19 @@
         .status-sj { font-size: 0.75rem; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
         .sj-ready { background: #dcfce7; color: #15803d; }
         .sj-pending { background: #fee2e2; color: #b91c1c; }
+        .sj-done { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
         .info-row { margin-bottom: 6px; font-size: 0.88rem; }
         .info-label { font-weight: bold; color: #64748b; }
         .location-highlight { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+        .done-info-box {
+            margin: 8px 0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #e0f2fe;
+            color: #0c4a6e;
+            font-size: 0.84rem;
+            border: 1px solid #bae6fd;
+        }
 
         .part-items-box { margin-top: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
         .part-items-title { font-size: 0.85rem; font-weight: bold; color: #0f172a; margin-bottom: 8px; }
@@ -626,6 +652,31 @@
         </div>
     </div>
 
+    <div id="doneWoModal" class="edit-modal" onclick="closeDoneWoModal(event)">
+        <div class="edit-modal-card" onclick="event.stopPropagation()">
+            <div class="lightbox-header">
+                <span id="doneModalTitle">Konfirmasi Pengambilan Sparepart</span>
+                <button type="button" class="lightbox-close" onclick="closeDoneWoModal()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <form id="doneWoForm" onsubmit="submitDoneWo(event)">
+                <input type="hidden" id="doneWoKey">
+                <div class="form-group">
+                    <label>Nama Mekanik yang Ambil</label>
+                    <input type="text" id="doneMechanicName" placeholder="Contoh: Budi / Mekanik Bay 2" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Diambil</label>
+                    <input type="date" id="doneTakenDate" required>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-check"></i> Simpan Status Done / Sudah Diambil
+                </button>
+            </form>
+        </div>
+    </div>
+
     <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
         <div class="lightbox-content" onclick="event.stopPropagation()">
             <div class="lightbox-header"><span id="lightboxTitle">Preview Foto</span><button type="button" class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> Tutup</button></div>
@@ -804,6 +855,7 @@
                     if (item.location) existing.location = item.location;
                     if (item.picAmbil || item.pic) existing.picAmbil = item.picAmbil || item.pic;
                     if (item.spbDate) existing.spbDate = item.spbDate;
+                    if (item.tanggalAmbilWorkshop) existing.tanggalAmbilWorkshop = item.tanggalAmbilWorkshop;
                     if (Array.isArray(item.items) && item.items.length > 0) existing.items = item.items.slice();
                 }
             });
@@ -846,7 +898,7 @@
             return deduplicatePartsByWo(parts)
                 .filter(p => {
                     const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
-                    return st !== "ready" && st !== "full";
+                    return st !== "ready" && st !== "full" && st !== "done";
                 })
                 .map(p => {
                     const woKey = normalizeWoKey(p.wo);
@@ -999,7 +1051,7 @@
                 const woKey = normalizeWoKey(p.wo);
                 if (!woKey) return;
                 const st = String(p.sjStatus || p.statusSheet || "").trim().toLowerCase();
-                if (st === "ready" || st === "full") readyWos.add(woKey);
+                if (st === "ready" || st === "full" || st === "done") readyWos.add(woKey);
                 else if (st === "pending") pendingWos.add(woKey);
             });
             document.getElementById("statTotalReady").innerText = readyWos.size;
@@ -1016,33 +1068,44 @@
             if (!Array.isArray(parts) || parts.length === 0) { noResultsEl.style.display = "block"; return; }
             parts.forEach(item => {
                 const st = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
+                const isDone = st === "done";
                 const isReady = st === "ready" || st === "full";
+                const cardClass = isDone ? "done-card" : (isReady ? "" : "pending-card");
+                const statusBadgeClass = isDone ? "sj-done" : (isReady ? "sj-ready" : "sj-pending");
+                const statusBadgeText = isDone
+                    ? "Done / Sudah Diambil"
+                    : (isReady ? "Part Ready" : (pendingAdmOnly ? "Pending Part" : "Process in Warehouse"));
+
                 const woKey = normalizeWoKey(item.wo);
                 const masterItems = masterWoMap[woKey] || [];
                 const typeTransaksiVal = String(item.typeTransaksi || (masterItems[0]?.typeTransaksi) || "-").trim();
                 const partList = resolvePartsForCard(item);
                 const picVal = item.picAmbil || item.pic || "-";
                 const tglAmbilVal = item.tanggalAmbilWorkshop || "";
-                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""}`.toLowerCase();
+                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""} ${isDone ? "done sudah diambil" : ""}`.toLowerCase();
                 const rawImg1 = item.photo1 || "", rawImg2 = item.photo2 || "";
                 const hasImg1 = isValidImageSrc(rawImg1), hasImg2 = isValidImageSrc(rawImg2);
 
                 listContainer.insertAdjacentHTML("beforeend", `
-                    <div class="card ${isReady ? "" : "pending-card"}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
+                    <div class="card ${cardClass}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
                         <div class="card-header">
                             <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <span class="status-sj ${isReady ? "sj-ready" : "sj-pending"}">${isReady ? "Part Ready" : (pendingAdmOnly ? "Pending Part" : "Process in Warehouse")}</span>
+                                <span class="status-sj ${statusBadgeClass}">${statusBadgeText}</span>
                                 <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
                                 </button>
+                                <button type="button" class="btn-done-wo" onclick="openDoneWoModal('${escapeHtml(item.wo || "")}')">
+                                    <i class="fa-solid fa-check"></i> ${isDone ? "Edit Done" : "Done"}
+                                </button>
                             </div>
                         </div>
+                        ${isDone ? `<div class="done-info-box"><i class="fa-solid fa-circle-check"></i> <strong>Sudah diambil oleh:</strong> ${escapeHtml(picVal)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>` : ""}
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
                         <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
                         <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate))}</div>
                         <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location || "-")}</span></div>
-                        <div class="info-row"><span class="info-label">PIC:</span> ${escapeHtml(picVal)}</div>
+                        <div class="info-row"><span class="info-label">${isDone ? "Mekanik yang Ambil:" : "PIC:"}</span> ${escapeHtml(picVal)}</div>
                         <div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
                         <div class="part-items-box">
                             <div class="part-items-title">📦 List Sparepart (${partList.length} Item):</div>
@@ -1182,6 +1245,64 @@
             renderCardList(cachedParts);
             filterSpareparts();
             alert(`WO ${key} diperbarui menjadi ${nextStatus.toUpperCase()}.`);
+        }
+
+        function openDoneWoModal(woKey) {
+            const key = normalizeWoKey(woKey);
+            const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
+            document.getElementById("doneWoKey").value = key;
+            document.getElementById("doneModalTitle").innerText = `Done · WO ${key}`;
+            document.getElementById("doneMechanicName").value = (String(spItem.sjStatus || "").toLowerCase() === "done" ? (spItem.picAmbil || "") : "");
+            document.getElementById("doneTakenDate").value = (spItem.tanggalAmbilWorkshop || new Date().toISOString().slice(0, 10)).slice(0, 10);
+            document.getElementById("doneWoModal").classList.add("active");
+        }
+
+        function closeDoneWoModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById("doneWoModal").classList.remove("active");
+        }
+
+        async function submitDoneWo(event) {
+            event.preventDefault();
+            const key = normalizeWoKey(document.getElementById("doneWoKey").value);
+            const mechanicName = document.getElementById("doneMechanicName").value.trim();
+            const takenDate = document.getElementById("doneTakenDate").value;
+
+            const payload = {
+                action: "mark_done",
+                wo: key,
+                sjStatus: "done",
+                mechanicName: mechanicName,
+                picAmbil: mechanicName,
+                takenDate: takenDate
+            };
+
+            await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            cachedPendingAdmList = cachedPendingAdmList.filter(x => normalizeWoKey(x.wo) !== key);
+            cachedParts = cachedParts.map(p => {
+                if (normalizeWoKey(p.wo) !== key) return p;
+                return {
+                    ...p,
+                    sjStatus: "done",
+                    statusSheet: "done",
+                    picAmbil: mechanicName,
+                    tanggalAmbilWorkshop: takenDate,
+                    missingItems: [],
+                    isPartial: false
+                };
+            });
+
+            closeDoneWoModal();
+            updateStats(cachedParts);
+            renderCardList(cachedParts);
+            filterSpareparts();
+            alert(`WO ${key} ditandai DONE / Sudah Diambil oleh ${mechanicName}.`);
         }
 
         async function openPendingWarehouse() {
