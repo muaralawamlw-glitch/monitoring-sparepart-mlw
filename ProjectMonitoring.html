@@ -758,9 +758,22 @@
 
         function applyRolePermissions() {
             const cop = isCop();
-            document.querySelectorAll(".btn-edit-wo, .btn-done-wo").forEach(btn => {
+
+            // Tombol Done selalu tampil untuk mekanik / PKL
+            document.querySelectorAll(".btn-done-wo").forEach(btn => {
+                btn.style.display = "inline-flex";
+            });
+
+            // Tombol Edit / Ready di kartu non-pending tetap tampil
+            document.querySelectorAll(".card:not(.pending-card) .btn-edit-wo").forEach(btn => {
+                btn.style.display = "inline-flex";
+            });
+
+            // Tombol Edit / Ready khusus Pending Part (spotlight & kartu pending) hanya untuk COP
+            document.querySelectorAll("#admSpotlightList .btn-edit-wo, .card.pending-card .btn-edit-wo").forEach(btn => {
                 btn.style.display = cop ? "inline-flex" : "none";
             });
+
             const badge = document.getElementById("roleBadgeBtn");
             if (badge) {
                 badge.classList.toggle("cop-active", cop);
@@ -1350,7 +1363,6 @@
         }
 
         function openDoneWoModal(woKey) {
-            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menandai Done."); return; }
             const key = normalizeWoKey(woKey);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             document.getElementById("doneWoKey").value = key;
@@ -1367,14 +1379,12 @@
 
         async function submitDoneWo(event) {
             event.preventDefault();
-            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menandai Done."); return; }
             const key = normalizeWoKey(document.getElementById("doneWoKey").value);
             const mechanicName = document.getElementById("doneMechanicName").value.trim();
             const takenDate = document.getElementById("doneTakenDate").value;
 
             const payload = {
                 action: "mark_done",
-                copPin: getCopPin(),
                 wo: key,
                 sjStatus: "done",
                 mechanicName: mechanicName,
