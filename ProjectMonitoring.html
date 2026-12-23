@@ -267,7 +267,7 @@
         .edit-modal-card {
             background: #fff;
             width: 100%;
-            max-width: 680px;
+            max-width: 780px;
             max-height: 90vh;
             overflow-y: auto;
             border-radius: 14px;
@@ -285,22 +285,22 @@
         }
         .edit-part-grid {
             display: grid;
-            grid-template-columns: 1.25fr 1.5fr 0.75fr 1.15fr;
+            grid-template-columns: 1.15fr 1.4fr 0.7fr 1.05fr 0.95fr;
             align-items: center;
             gap: 8px;
             width: 100%;
         }
         .edit-part-grid-header {
             display: grid;
-            grid-template-columns: 1.25fr 1.5fr 0.75fr 1.15fr;
+            grid-template-columns: 1.15fr 1.4fr 0.7fr 1.05fr 0.95fr;
             gap: 8px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: bold;
             color: #64748b;
             padding: 0 12px 6px;
             text-transform: uppercase;
         }
-        .edit-part-eta {
+        .edit-part-eta, .edit-part-sto {
             padding: 5px 8px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
@@ -308,7 +308,12 @@
             background: #fff;
             width: 100%;
         }
-        @media (max-width: 640px) {
+        .edit-part-eta:disabled, .edit-part-sto:disabled, #editSto:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        @media (max-width: 680px) {
             .edit-part-grid { grid-template-columns: 1fr; }
             .edit-part-grid-header { display: none; }
         }
@@ -668,11 +673,11 @@
                     <input type="date" id="editTanggalAmbil">
                 </div>
                 <div class="form-group">
-                    <label>STO (Masuk ke MasterWO Kolom W — Opsional)</label>
+                    <label>STO Umum (Masuk ke MasterWO Kolom W — Khusus COP)</label>
                     <input type="text" id="editSto" placeholder="Contoh: STO-123456">
                 </div>
                 <div class="form-group">
-                    <label>Checklist Part Kurang (Centang = Ready, Isi ETA = Masuk MasterWO Kolom V)</label>
+                    <label>Checklist Part Kurang (Centang = Ready, ETA & STO Khusus COP)</label>
                     <div id="editMissingChecklist"></div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1009,6 +1014,7 @@
                         poNumber: p.poNumber || "-",
                         status: p.sjStatus || "Pending",
                         pic: p.picAmbil || "-",
+                        sto: p.sto || "",
                         missingItems: missing
                     };
                 });
@@ -1035,7 +1041,7 @@
                 const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
                 const tagsHtml = miss.length > 0
                     ? `<div class="adm-part-tags">${miss.map(m =>
-                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})${m.eta ? ` · ETA: ${escapeHtml(formatTanggalSaja(m.eta))}` : ""}</span>`
+                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})${m.eta ? ` · ETA: ${escapeHtml(formatTanggalSaja(m.eta))}` : ""}${m.sto ? ` · STO: ${escapeHtml(m.sto)}` : ""}</span>`
                     ).join("")}</div>`
                     : `<div style="margin-top:4px; font-size:0.78rem; color:#64748b;">Belum ada rincian part kurang di sheet (status: ${escapeHtml(item.status || "Pending")}).</div>`;
 
@@ -1204,17 +1210,21 @@
         }
 
         function openEditWoModal(woKey) {
-            if (!isCop()) { alert("Hanya COP / Atasan yang boleh mengedit atau mengisi ETA."); return; }
+            if (!isCop()) { alert("Hanya COP / Atasan yang boleh mengedit atau mengisi ETA/STO."); return; }
             const key = normalizeWoKey(woKey);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
+            const cop = isCop();
 
             document.getElementById("editWoKey").value = key;
             document.getElementById("editModalTitle").innerText = `Edit Sparepart · WO ${key}`;
             document.getElementById("editLocation").value = spItem.location || "";
             document.getElementById("editPic").value = spItem.picAmbil || spItem.pic || admItem.pic || "";
             document.getElementById("editTanggalAmbil").value = (spItem.tanggalAmbilWorkshop || "").slice(0, 10);
-            document.getElementById("editSto").value = spItem.sto || "";
+
+            const stoInput = document.getElementById("editSto");
+            stoInput.value = spItem.sto || admItem.sto || "";
+            stoInput.disabled = !cop;
 
             const missingList = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
                 ? admItem.missingItems
@@ -1231,11 +1241,13 @@
                         <div>Part Number</div>
                         <div>Item Part</div>
                         <div style="text-align:center;">Qty</div>
-                        <div>Kapan Ready (ETA)</div>
+                        <div>ETA (Kol. V)</div>
+                        <div>STO (Kol. W)</div>
                     </div>
                 ` + missingList.map((m, i) => {
                     const qtyVal = m.lackQty ?? m.orderQty ?? 1;
                     const etaVal = (m.eta || m.etaDate || "").slice(0, 10);
+                    const stoVal = m.sto || spItem.sto || admItem.sto || "";
                     return `
                         <div class="edit-part-check">
                             <div class="edit-part-grid">
@@ -1245,7 +1257,8 @@
                                 </label>
                                 <div>${escapeHtml(m.name || "-")}</div>
                                 <div style="text-align:center;"><span class="aging-pill">Kurang ${escapeHtml(String(qtyVal))}</span></div>
-                                <input type="date" class="edit-part-eta" data-idx="${i}" value="${escapeHtml(etaVal)}" title="ETA / Kapan Ready">
+                                <input type="date" class="edit-part-eta" data-idx="${i}" value="${escapeHtml(etaVal)}" ${cop ? "" : "disabled"} title="ETA / Kapan Ready">
+                                <input type="text" class="edit-part-sto" data-idx="${i}" value="${escapeHtml(stoVal)}" ${cop ? "" : "disabled"} placeholder="STO-..." title="STO Part">
                             </div>
                         </div>
                     `;
@@ -1274,7 +1287,7 @@
 
         async function submitEditWo(event) {
             event.preventDefault();
-            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menyimpan perubahan."); return; }
+            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menyimpan perubahan ETA/STO."); return; }
             const key = normalizeWoKey(document.getElementById("editWoKey").value);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
@@ -1284,11 +1297,25 @@
 
             const cbs = Array.from(document.querySelectorAll(".edit-miss-cb"));
             const etaInputs = Array.from(document.querySelectorAll(".edit-part-eta"));
+            const stoInputs = Array.from(document.querySelectorAll(".edit-part-sto"));
+            const globalStoVal = document.getElementById("editSto").value.trim();
 
             const remainingMissing = cbs.length > 0
                 ? baseMissing
-                    .map((m, i) => ({ ...m, eta: etaInputs[i] ? etaInputs[i].value : (m.eta || "") }))
+                    .map((m, i) => ({
+                        ...m,
+                        eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
+                        sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+                    }))
                     .filter((_, i) => !(cbs[i] && cbs[i].checked))
+                : [];
+
+            const stoItems = cbs.length > 0
+                ? baseMissing.map((m, i) => ({
+                    partNumber: m.partNumber || "-",
+                    eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
+                    sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+                }))
                 : [];
 
             let nextStatus = document.getElementById("editStatus").value;
@@ -1310,7 +1337,6 @@
             const mergedItems = existingItems.concat(newlyReadyItems);
             const etaList = remainingMissing.map(m => m.eta).filter(Boolean);
             const latestEta = etaList.length ? etaList.sort().slice(-1)[0] : "";
-            const stoVal = document.getElementById("editSto").value.trim();
 
             const payload = {
                 action: "update_wo",
@@ -1322,8 +1348,9 @@
                 tanggalAmbilWorkshop: document.getElementById("editTanggalAmbil").value,
                 items: mergedItems,
                 missingItems: remainingMissing,
+                stoItems: stoItems,
                 eta: latestEta,
-                sto: stoVal,
+                sto: globalStoVal,
                 isPartial: remainingMissing.length > 0
             };
 
@@ -1337,7 +1364,7 @@
             cachedPendingAdmList = cachedPendingAdmList
                 .map(x => {
                     if (normalizeWoKey(x.wo) !== key) return x;
-                    return { ...x, status: nextStatus, missingItems: remainingMissing };
+                    return { ...x, status: nextStatus, sto: globalStoVal, missingItems: remainingMissing };
                 })
                 .filter(x => nextStatus !== "ready" || x.missingItems.length > 0);
 
@@ -1349,7 +1376,7 @@
                     location: payload.location,
                     picAmbil: payload.picAmbil,
                     tanggalAmbilWorkshop: payload.tanggalAmbilWorkshop,
-                    sto: stoVal,
+                    sto: globalStoVal,
                     items: mergedItems,
                     missingItems: remainingMissing
                 };
