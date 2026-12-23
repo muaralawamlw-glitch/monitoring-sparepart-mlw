@@ -238,21 +238,6 @@
         }
         .btn-edit-wo:hover { background: #fde68a; }
 
-        .btn-done-wo {
-            background: #dcfce7;
-            color: #15803d;
-            border: 1px solid #16a34a;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: bold;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .btn-done-wo:hover { background: #bbf7d0; }
-
         .edit-modal {
             display: none;
             position: fixed;
@@ -692,31 +677,6 @@
         </div>
     </div>
 
-    <div id="doneWoModal" class="edit-modal" onclick="closeDoneWoModal(event)">
-        <div class="edit-modal-card" onclick="event.stopPropagation()">
-            <div class="lightbox-header">
-                <span id="doneModalTitle">Konfirmasi Pengambilan Sparepart</span>
-                <button type="button" class="lightbox-close" onclick="closeDoneWoModal()">
-                    <i class="fa-solid fa-xmark"></i> Tutup
-                </button>
-            </div>
-            <form id="doneWoForm" onsubmit="submitDoneWo(event)">
-                <input type="hidden" id="doneWoKey">
-                <div class="form-group">
-                    <label>Nama Mekanik yang Ambil</label>
-                    <input type="text" id="doneMechanicName" placeholder="Contoh: DAVAN / Mekanik Bay 2" required>
-                </div>
-                <div class="form-group">
-                    <label>Tanggal Diambil</label>
-                    <input type="date" id="doneTakenDate" required>
-                </div>
-                <button type="submit" class="btn-submit">
-                    <i class="fa-solid fa-check"></i> Simpan Status Done / Sudah Diambil
-                </button>
-            </form>
-        </div>
-    </div>
-
     <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
         <div class="lightbox-content" onclick="event.stopPropagation()">
             <div class="lightbox-header"><span id="lightboxTitle">Preview Foto</span><button type="button" class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> Tutup</button></div>
@@ -763,11 +723,6 @@
 
         function applyRolePermissions() {
             const cop = isCop();
-
-            // Tombol Done selalu tampil untuk mekanik / PKL
-            document.querySelectorAll(".btn-done-wo").forEach(btn => {
-                btn.style.display = "inline-flex";
-            });
 
             // Tombol Edit / Ready di kartu non-pending tetap tampil
             document.querySelectorAll(".card:not(.pending-card) .btn-edit-wo").forEach(btn => {
@@ -1186,9 +1141,6 @@
                                 <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
                                 </button>
-                                <button type="button" class="btn-done-wo" onclick="openDoneWoModal('${escapeHtml(item.wo || "")}')">
-                                    <i class="fa-solid fa-check"></i> ${isDone ? "Edit Done" : "Done"}
-                                </button>
                             </div>
                         </div>
                         ${isDone ? `<div class="done-info-box"><i class="fa-solid fa-circle-check"></i> <strong>Sudah diambil oleh:</strong> ${escapeHtml(picVal)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>` : ""}
@@ -1387,64 +1339,6 @@
             renderCardList(cachedParts);
             filterSpareparts();
             alert(`WO ${key} diperbarui menjadi ${nextStatus.toUpperCase()}.`);
-        }
-
-        function openDoneWoModal(woKey) {
-            const key = normalizeWoKey(woKey);
-            const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
-            document.getElementById("doneWoKey").value = key;
-            document.getElementById("doneModalTitle").innerText = `Done · WO ${key}`;
-            document.getElementById("doneMechanicName").value = (String(spItem.sjStatus || "").toLowerCase() === "done" ? (spItem.picAmbil || "") : "");
-            document.getElementById("doneTakenDate").value = (spItem.tanggalAmbilWorkshop || new Date().toISOString().slice(0, 10)).slice(0, 10);
-            document.getElementById("doneWoModal").classList.add("active");
-        }
-
-        function closeDoneWoModal(e) {
-            if (e && e.target !== e.currentTarget) return;
-            document.getElementById("doneWoModal").classList.remove("active");
-        }
-
-        async function submitDoneWo(event) {
-            event.preventDefault();
-            const key = normalizeWoKey(document.getElementById("doneWoKey").value);
-            const mechanicName = document.getElementById("doneMechanicName").value.trim();
-            const takenDate = document.getElementById("doneTakenDate").value;
-
-            const payload = {
-                action: "mark_done",
-                wo: key,
-                sjStatus: "done",
-                mechanicName: mechanicName,
-                picAmbil: mechanicName,
-                takenDate: takenDate
-            };
-
-            await fetch(APPS_SCRIPT_URL, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-
-            cachedPendingAdmList = cachedPendingAdmList.filter(x => normalizeWoKey(x.wo) !== key);
-            cachedParts = cachedParts.map(p => {
-                if (normalizeWoKey(p.wo) !== key) return p;
-                return {
-                    ...p,
-                    sjStatus: "done",
-                    statusSheet: "done",
-                    picAmbil: mechanicName,
-                    tanggalAmbilWorkshop: takenDate,
-                    missingItems: [],
-                    isPartial: false
-                };
-            });
-
-            closeDoneWoModal();
-            updateStats(cachedParts);
-            renderCardList(cachedParts);
-            filterSpareparts();
-            alert(`WO ${key} ditandai DONE / Sudah Diambil oleh ${mechanicName}.`);
         }
 
         async function openPendingWarehouse() {
