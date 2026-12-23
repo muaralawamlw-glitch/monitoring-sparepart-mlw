@@ -32,6 +32,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
             position: sticky;
             top: 0;
@@ -45,6 +47,29 @@
             align-items: center;
             gap: 10px;
         }
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .role-btn {
+            background: #334155;
+            color: #fff;
+            border: 1px solid #64748b;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .role-btn.cop-active {
+            background: #16a34a;
+            border-color: #22c55e;
+            color: #fff;
+        }
 
         .container {
             max-width: 820px;
@@ -56,9 +81,7 @@
             display: none;
             animation: fadeIn 0.25s ease-in-out;
         }
-        .page-view.active {
-            display: block;
-        }
+        .page-view.active { display: block; }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
@@ -82,9 +105,7 @@
             gap: 12px;
             margin-bottom: 18px;
         }
-        @media (max-width: 600px) {
-            .stats-grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } }
         .stat-box {
             background: rgba(255, 255, 255, 0.93);
             backdrop-filter: blur(6px);
@@ -124,9 +145,7 @@
             gap: 10px;
             font-size: 0.84rem;
         }
-        @media (max-width: 600px) {
-            .percent-legend { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 600px) { .percent-legend { grid-template-columns: 1fr; } }
         .percent-box {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -144,9 +163,7 @@
             border-left: 6px solid #f59e0b;
             box-shadow: 0 4px 14px rgba(0,0,0,0.18);
         }
-        .spotlight-card.adm-card {
-            border-left-color: #dc2626;
-        }
+        .spotlight-card.adm-card { border-left-color: #dc2626; }
         .spotlight-header {
             display: flex;
             justify-content: space-between;
@@ -161,9 +178,7 @@
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
-        .spotlight-card.adm-card .spotlight-eyebrow {
-            color: #b91c1c;
-        }
+        .spotlight-card.adm-card .spotlight-eyebrow { color: #b91c1c; }
         .spotlight-title { font-size: 1.05rem; color: #0f172a; margin-top: 2px; }
         .wh-progress-track {
             background: #e2e8f0;
@@ -198,12 +213,7 @@
             font-weight: bold;
             white-space: nowrap;
         }
-        .adm-part-tags {
-            margin-top: 5px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
+        .adm-part-tags { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; }
         .adm-part-tag {
             background: #fee2e2;
             color: #991b1b;
@@ -257,7 +267,7 @@
         .edit-modal-card {
             background: #fff;
             width: 100%;
-            max-width: 560px;
+            max-width: 680px;
             max-height: 90vh;
             overflow-y: auto;
             border-radius: 14px;
@@ -265,17 +275,42 @@
             box-shadow: 0 20px 45px rgba(0,0,0,0.35);
         }
         .edit-part-check {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 8px 10px;
+            display: block;
+            padding: 10px 12px;
             border: 1px solid #e2e8f0;
             border-radius: 8px;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             font-size: 0.84rem;
             background: #f8fafc;
-            cursor: pointer;
+        }
+        .edit-part-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1.5fr 0.75fr 1.15fr;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .edit-part-grid-header {
+            display: grid;
+            grid-template-columns: 1.25fr 1.5fr 0.75fr 1.15fr;
+            gap: 8px;
+            font-size: 0.74rem;
+            font-weight: bold;
+            color: #64748b;
+            padding: 0 12px 6px;
+            text-transform: uppercase;
+        }
+        .edit-part-eta {
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            background: #fff;
+            width: 100%;
+        }
+        @media (max-width: 640px) {
+            .edit-part-grid { grid-template-columns: 1fr; }
+            .edit-part-grid-header { display: none; }
         }
 
         .menu-title {
@@ -299,11 +334,7 @@
             border: 2px solid transparent;
             transition: all 0.2s ease;
         }
-        .menu-card:hover {
-            transform: translateY(-3px);
-            border-color: #ffcc00;
-            background: #ffffff;
-        }
+        .menu-card:hover { transform: translateY(-3px); border-color: #ffcc00; background: #ffffff; }
         .menu-icon {
             width: 50px; height: 50px; border-radius: 10px;
             background: #f1f5f9; display: flex; align-items: center; justify-content: center;
@@ -351,13 +382,8 @@
         .info-label { font-weight: bold; color: #64748b; }
         .location-highlight { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
         .done-info-box {
-            margin: 8px 0;
-            padding: 8px 10px;
-            border-radius: 8px;
-            background: #e0f2fe;
-            color: #0c4a6e;
-            font-size: 0.84rem;
-            border: 1px solid #bae6fd;
+            margin: 8px 0; padding: 8px 10px; border-radius: 8px;
+            background: #e0f2fe; color: #0c4a6e; font-size: 0.84rem; border: 1px solid #bae6fd;
         }
 
         .part-items-box { margin-top: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
@@ -416,7 +442,12 @@
 <body>
     <div class="navbar">
         <div class="navbar-brand"><i class="fa-solid fa-truck-monster"></i> WORKSHOP MONITORING UT MLW</div>
-        <div style="font-size:0.8rem; color:#cbd5e1;" id="liveClock"></div>
+        <div class="navbar-right">
+            <button type="button" id="roleBadgeBtn" class="role-btn" onclick="unlockCopMode()">
+                <i class="fa-solid fa-user"></i> Mode Magang / PKL
+            </button>
+            <div style="font-size:0.8rem; color:#cbd5e1;" id="liveClock"></div>
+        </div>
     </div>
 
     <div class="container">
@@ -637,7 +668,11 @@
                     <input type="date" id="editTanggalAmbil">
                 </div>
                 <div class="form-group">
-                    <label>Checklist Part Kurang (Centang = Sudah Ready / Tidak Kurang)</label>
+                    <label>STO (Masuk ke MasterWO Kolom W — Opsional)</label>
+                    <input type="text" id="editSto" placeholder="Contoh: STO-123456">
+                </div>
+                <div class="form-group">
+                    <label>Checklist Part Kurang (Centang = Ready, Isi ETA = Masuk MasterWO Kolom V)</label>
                     <div id="editMissingChecklist"></div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -686,7 +721,10 @@
 
     <script>
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2pHNJEnVsuqxhlDWwXYYkKEyQHTFGP9D8Yaje_xOyXorSDjRBqKPpeB-ZJ-7VWNXN/exec";
+        const COP_ROLE_KEY = "ut_mlw_cop_unlocked";
+        const COP_PIN_KEY = "ut_mlw_cop_pin";
 
+        let currentRole = sessionStorage.getItem(COP_ROLE_KEY) === "cop" ? "cop" : "intern";
         let uploadedPhoto1Base64 = "";
         let uploadedPhoto2Base64 = "";
         let masterWoMap = {};
@@ -698,6 +736,39 @@
         let cachedParts = [];
         let cachedSummaryStats = null;
         let cachedPendingAdmList = [];
+
+        function isCop() { return currentRole === "cop"; }
+        function getCopPin() { return sessionStorage.getItem(COP_PIN_KEY) || ""; }
+
+        function unlockCopMode() {
+            if (isCop()) {
+                currentRole = "intern";
+                sessionStorage.removeItem(COP_ROLE_KEY);
+                sessionStorage.removeItem(COP_PIN_KEY);
+                applyRolePermissions();
+                return;
+            }
+            const pin = prompt("Masukkan PIN COP / Atasan:");
+            if (!pin || !pin.trim()) return;
+            sessionStorage.setItem(COP_PIN_KEY, pin.trim());
+            currentRole = "cop";
+            sessionStorage.setItem(COP_ROLE_KEY, "cop");
+            applyRolePermissions();
+        }
+
+        function applyRolePermissions() {
+            const cop = isCop();
+            document.querySelectorAll(".btn-edit-wo, .btn-done-wo").forEach(btn => {
+                btn.style.display = cop ? "inline-flex" : "none";
+            });
+            const badge = document.getElementById("roleBadgeBtn");
+            if (badge) {
+                badge.classList.toggle("cop-active", cop);
+                badge.innerHTML = cop
+                    ? '<i class="fa-solid fa-user-shield"></i> Mode COP (Aktif)'
+                    : '<i class="fa-solid fa-user"></i> Mode Magang / PKL';
+            }
+        }
 
         function normalizeWoKey(val) { return String(val || "").replace(/\s+/g, "").trim().toUpperCase(); }
         function isValidImageSrc(val) {
@@ -951,7 +1022,7 @@
                 const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
                 const tagsHtml = miss.length > 0
                     ? `<div class="adm-part-tags">${miss.map(m =>
-                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})</span>`
+                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})${m.eta ? ` · ETA: ${escapeHtml(formatTanggalSaja(m.eta))}` : ""}</span>`
                     ).join("")}</div>`
                     : `<div style="margin-top:4px; font-size:0.78rem; color:#64748b;">Belum ada rincian part kurang di sheet (status: ${escapeHtml(item.status || "Pending")}).</div>`;
 
@@ -967,6 +1038,7 @@
                     </div>
                 `;
             }).join("");
+            applyRolePermissions();
         }
         function renderSparepartPercentageSummary() {
             let total = 0, ready = 0, pending = 0, readyPct = 0, pendingPct = 0;
@@ -1115,9 +1187,11 @@
                     </div>
                 `);
             });
+            applyRolePermissions();
         }
 
         function openEditWoModal(woKey) {
+            if (!isCop()) { alert("Hanya COP / Atasan yang boleh mengedit atau mengisi ETA."); return; }
             const key = normalizeWoKey(woKey);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
@@ -1127,6 +1201,7 @@
             document.getElementById("editLocation").value = spItem.location || "";
             document.getElementById("editPic").value = spItem.picAmbil || spItem.pic || admItem.pic || "";
             document.getElementById("editTanggalAmbil").value = (spItem.tanggalAmbilWorkshop || "").slice(0, 10);
+            document.getElementById("editSto").value = spItem.sto || "";
 
             const missingList = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
                 ? admItem.missingItems
@@ -1138,15 +1213,30 @@
                 document.getElementById("editStatus").value = "ready";
             } else {
                 document.getElementById("editStatus").value = "pending";
-                box.innerHTML = missingList.map((m, i) => `
-                    <label class="edit-part-check">
-                        <span style="display:flex; align-items:center; gap:8px;">
-                            <input type="checkbox" class="edit-miss-cb" data-idx="${i}" onchange="syncStatusFromEditChecklist()">
-                            <strong>${escapeHtml(m.partNumber || "-")}</strong> · ${escapeHtml(m.name || "-")}
-                        </span>
-                        <span class="aging-pill">Kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))}</span>
-                    </label>
-                `).join("");
+                box.innerHTML = `
+                    <div class="edit-part-grid-header">
+                        <div>Part Number</div>
+                        <div>Item Part</div>
+                        <div style="text-align:center;">Qty</div>
+                        <div>Kapan Ready (ETA)</div>
+                    </div>
+                ` + missingList.map((m, i) => {
+                    const qtyVal = m.lackQty ?? m.orderQty ?? 1;
+                    const etaVal = (m.eta || m.etaDate || "").slice(0, 10);
+                    return `
+                        <div class="edit-part-check">
+                            <div class="edit-part-grid">
+                                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:bold;">
+                                    <input type="checkbox" class="edit-miss-cb" data-idx="${i}" onchange="syncStatusFromEditChecklist()">
+                                    <span>${escapeHtml(m.partNumber || "-")}</span>
+                                </label>
+                                <div>${escapeHtml(m.name || "-")}</div>
+                                <div style="text-align:center;"><span class="aging-pill">Kurang ${escapeHtml(String(qtyVal))}</span></div>
+                                <input type="date" class="edit-part-eta" data-idx="${i}" value="${escapeHtml(etaVal)}" title="ETA / Kapan Ready">
+                            </div>
+                        </div>
+                    `;
+                }).join("");
             }
 
             document.getElementById("editWoModal").classList.add("active");
@@ -1171,6 +1261,7 @@
 
         async function submitEditWo(event) {
             event.preventDefault();
+            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menyimpan perubahan."); return; }
             const key = normalizeWoKey(document.getElementById("editWoKey").value);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
@@ -1179,8 +1270,12 @@
                 : (Array.isArray(spItem.missingItems) ? spItem.missingItems : []);
 
             const cbs = Array.from(document.querySelectorAll(".edit-miss-cb"));
+            const etaInputs = Array.from(document.querySelectorAll(".edit-part-eta"));
+
             const remainingMissing = cbs.length > 0
-                ? baseMissing.filter((_, i) => !(cbs[i] && cbs[i].checked))
+                ? baseMissing
+                    .map((m, i) => ({ ...m, eta: etaInputs[i] ? etaInputs[i].value : (m.eta || "") }))
+                    .filter((_, i) => !(cbs[i] && cbs[i].checked))
                 : [];
 
             let nextStatus = document.getElementById("editStatus").value;
@@ -1200,9 +1295,13 @@
                 : [];
 
             const mergedItems = existingItems.concat(newlyReadyItems);
+            const etaList = remainingMissing.map(m => m.eta).filter(Boolean);
+            const latestEta = etaList.length ? etaList.sort().slice(-1)[0] : "";
+            const stoVal = document.getElementById("editSto").value.trim();
 
             const payload = {
                 action: "update_wo",
+                copPin: getCopPin(),
                 wo: key,
                 sjStatus: nextStatus,
                 location: document.getElementById("editLocation").value.trim(),
@@ -1210,6 +1309,8 @@
                 tanggalAmbilWorkshop: document.getElementById("editTanggalAmbil").value,
                 items: mergedItems,
                 missingItems: remainingMissing,
+                eta: latestEta,
+                sto: stoVal,
                 isPartial: remainingMissing.length > 0
             };
 
@@ -1235,6 +1336,7 @@
                     location: payload.location,
                     picAmbil: payload.picAmbil,
                     tanggalAmbilWorkshop: payload.tanggalAmbilWorkshop,
+                    sto: stoVal,
                     items: mergedItems,
                     missingItems: remainingMissing
                 };
@@ -1248,6 +1350,7 @@
         }
 
         function openDoneWoModal(woKey) {
+            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menandai Done."); return; }
             const key = normalizeWoKey(woKey);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             document.getElementById("doneWoKey").value = key;
@@ -1264,12 +1367,14 @@
 
         async function submitDoneWo(event) {
             event.preventDefault();
+            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menandai Done."); return; }
             const key = normalizeWoKey(document.getElementById("doneWoKey").value);
             const mechanicName = document.getElementById("doneMechanicName").value.trim();
             const takenDate = document.getElementById("doneTakenDate").value;
 
             const payload = {
                 action: "mark_done",
+                copPin: getCopPin(),
                 wo: key,
                 sjStatus: "done",
                 mechanicName: mechanicName,
@@ -1424,6 +1529,7 @@
         }
         setInterval(updateGreeting, 1000);
         updateGreeting();
+        applyRolePermissions();
         populateTypeTransaksiDropdowns();
         renderChecklistUI();
         renderParts();
