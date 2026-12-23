@@ -238,6 +238,21 @@
         }
         .btn-edit-wo:hover { background: #fde68a; }
 
+        .btn-done-wo {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #0284c7;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-done-wo:hover { background: #bae6fd; }
+
         .edit-modal {
             display: none;
             position: fixed;
@@ -255,6 +270,14 @@
             max-width: 780px;
             max-height: 90vh;
             overflow-y: auto;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+        }
+        .done-modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 460px;
             border-radius: 14px;
             padding: 20px;
             box-shadow: 0 20px 45px rgba(0,0,0,0.35);
@@ -677,6 +700,31 @@
         </div>
     </div>
 
+    <div id="doneWoModal" class="edit-modal" onclick="closeDoneWoModal(event)">
+        <div class="done-modal-card" onclick="event.stopPropagation()">
+            <div class="lightbox-header">
+                <span id="doneModalTitle">Done · WO</span>
+                <button type="button" class="lightbox-close" onclick="closeDoneWoModal()">
+                    <i class="fa-solid fa-xmark"></i> Tutup
+                </button>
+            </div>
+            <form id="doneWoForm" onsubmit="submitDoneWo(event)">
+                <input type="hidden" id="doneWoKey">
+                <div class="form-group">
+                    <label>Nama Mekanik yang Ambil</label>
+                    <input type="text" id="doneMechanicName" placeholder="Contoh: DAVAN / Mekanik Bay 2" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Diambil</label>
+                    <input type="date" id="doneTakenDate" required>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-check"></i> Simpan Status Done / Sudah Diambil
+                </button>
+            </form>
+        </div>
+    </div>
+
     <div id="lightboxModal" class="lightbox-modal" onclick="closeLightbox(event)">
         <div class="lightbox-content" onclick="event.stopPropagation()">
             <div class="lightbox-header"><span id="lightboxTitle">Preview Foto</span><button type="button" class="lightbox-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i> Tutup</button></div>
@@ -724,12 +772,7 @@
         function applyRolePermissions() {
             const cop = isCop();
 
-            // Tombol Edit / Ready di kartu non-pending tetap tampil
-            document.querySelectorAll(".card:not(.pending-card) .btn-edit-wo").forEach(btn => {
-                btn.style.display = "inline-flex";
-            });
-
-            // Tombol Edit / Ready khusus Pending Part (spotlight & kartu pending) hanya untuk COP
+            // Tombol Edit / Ready hanya untuk Pending Part & hanya muncul saat Mode COP aktif
             document.querySelectorAll("#admSpotlightList .btn-edit-wo, .card.pending-card .btn-edit-wo").forEach(btn => {
                 btn.style.display = cop ? "inline-flex" : "none";
             });
@@ -1132,15 +1175,17 @@
                 const rawImg1 = item.photo1 || "", rawImg2 = item.photo2 || "";
                 const hasImg1 = isValidImageSrc(rawImg1), hasImg2 = isValidImageSrc(rawImg2);
 
+                const actionBtnHtml = isReady
+                    ? `<button type="button" class="btn-done-wo" onclick="openDoneWoModal('${escapeHtml(item.wo || "")}')"><i class="fa-solid fa-check"></i> Done</button>`
+                    : (!isDone ? `<button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')"><i class="fa-solid fa-pen-to-square"></i> Edit / Ready</button>` : "");
+
                 listContainer.insertAdjacentHTML("beforeend", `
                     <div class="card ${cardClass}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
                         <div class="card-header">
                             <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <span class="status-sj ${statusBadgeClass}">${statusBadgeText}</span>
-                                <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')">
-                                    <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
-                                </button>
+                                ${actionBtnHtml}
                             </div>
                         </div>
                         ${isDone ? `<div class="done-info-box"><i class="fa-solid fa-circle-check"></i> <strong>Sudah diambil oleh:</strong> ${escapeHtml(picVal)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>` : ""}
@@ -1159,6 +1204,52 @@
                 `);
             });
             applyRolePermissions();
+        }
+
+        function openDoneWoModal(woKey) {
+            const key = normalizeWoKey(woKey);
+            const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
+            document.getElementById("doneWoKey").value = key;
+            document.getElementById("doneModalTitle").innerText = `Done · WO ${key}`;
+            document.getElementById("doneMechanicName").value = spItem.picAmbil || spItem.pic || "";
+            document.getElementById("doneTakenDate").value = new Date().toISOString().slice(0, 10);
+            document.getElementById("doneWoModal").classList.add("active");
+        }
+
+        function closeDoneWoModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById("doneWoModal").classList.remove("active");
+        }
+
+        async function submitDoneWo(event) {
+            event.preventDefault();
+            const key = normalizeWoKey(document.getElementById("doneWoKey").value);
+            const mechanicName = document.getElementById("doneMechanicName").value.trim();
+            const takenDate = document.getElementById("doneTakenDate").value;
+
+            await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "mark_done",
+                    wo: key,
+                    mechanicName: mechanicName,
+                    takenDate: takenDate
+                })
+            });
+
+            cachedParts = cachedParts.map(p => normalizeWoKey(p.wo) === key
+                ? { ...p, sjStatus: "done", picAmbil: mechanicName, tanggalAmbilWorkshop: takenDate, missingItems: [], isPartial: false }
+                : p
+            );
+            cachedPendingAdmList = cachedPendingAdmList.filter(x => normalizeWoKey(x.wo) !== key);
+
+            closeDoneWoModal();
+            updateStats(cachedParts);
+            renderCardList(cachedParts);
+            filterSpareparts();
+            alert(`WO ${key} ditandai Done / Sudah Diambil.`);
         }
 
         function openEditWoModal(woKey) {
