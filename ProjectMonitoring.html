@@ -550,7 +550,7 @@
                 </div>
                 <div class="menu-card" onclick="openStoEtaView()">
                     <div class="menu-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-calendar-check"></i></div>
-                    <div class="menu-info"><h3>Update STO & ETA (COP)</h3><p>Khusus atasan/COP untuk isi ETA (Kol. V) & STO (Kol. W) per WO</p></div>
+                    <div class="menu-info"><h3>Update STO, ETA & PLANT (COP)</h3><p>Khusus atasan/COP untuk isi ETA (Kol. V), STO (Kol. W) & PLANT (Kol. X) per WO</p></div>
                 </div>
                 <div class="menu-card" onclick="switchPage('mapView')">
                     <div class="menu-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-map-location-dot"></i></div>
@@ -650,9 +650,9 @@
                 <button class="btn-refresh" onclick="refreshStoEtaView()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
             </div>
             <div class="form-card" style="margin-bottom:14px;">
-                <h3 style="margin-bottom:6px;"><i class="fa-solid fa-calendar-check" style="color:#7e22ce;"></i> Update STO & ETA (Khusus COP)</h3>
+                <h3 style="margin-bottom:6px;"><i class="fa-solid fa-calendar-check" style="color:#7e22ce;"></i> Update STO, ETA & PLANT (Khusus COP)</h3>
                 <p style="font-size:0.84rem; color:#64748b; margin-bottom:12px;">
-                    Perubahan di sini langsung masuk ke <strong>MasterWO Kolom V (ETA) & Kolom W (STO)</strong> serta otomatis tampil di dashboard utama.
+                    Perubahan di sini langsung masuk ke <strong>MasterWO Kolom V (ETA), Kolom W (STO) & Kolom X (PLANT)</strong> serta otomatis tampil di dashboard utama.
                 </p>
                 <div class="search-box">
                     <input type="text" id="stoEtaSearchInput" oninput="renderStoEtaList()" placeholder="🔍 Cari No. WO, PO, Part Number, atau Nama Part...">
@@ -705,6 +705,10 @@
                 <div class="form-group">
                     <label>STO Umum (Masuk ke MasterWO Kolom W — Khusus COP)</label>
                     <input type="text" id="editSto" placeholder="Contoh: STO-123456">
+                </div>
+                <div class="form-group">
+                    <label>PLANT (Masuk ke MasterWO Kolom X — Khusus COP)</label>
+                    <input type="text" id="editPlant" placeholder="Contoh: MLW / BPN">
                 </div>
                 <div class="form-group">
                     <label>Checklist Part Kurang (Centang = Ready, ETA & STO Khusus COP)</label>
@@ -794,7 +798,6 @@
         function applyRolePermissions() {
             const cop = isCop();
 
-            // Tombol Edit / Ready hanya untuk Pending Part & hanya muncul saat Mode COP aktif
             document.querySelectorAll("#admSpotlightList .btn-edit-wo, .card.pending-card .btn-edit-wo").forEach(btn => {
                 btn.style.display = cop ? "inline-flex" : "none";
             });
@@ -846,7 +849,10 @@
                     typeTransaksi: String(r.typeTransaksi || "").trim(),
                     statusSheet: String(r.statusSheet || "").trim(),
                     aging: r.aging ?? "",
-                    remarks: String(r.remarks || "").trim()
+                    remarks: String(r.remarks || "").trim(),
+                    eta: r.eta || "",
+                    sto: r.sto || "",
+                    plant: r.plant || ""
                 });
             });
             return mapObj;
@@ -965,6 +971,9 @@
                     if (item.picAmbil || item.pic) existing.picAmbil = item.picAmbil || item.pic;
                     if (item.spbDate) existing.spbDate = item.spbDate;
                     if (item.tanggalAmbilWorkshop) existing.tanggalAmbilWorkshop = item.tanggalAmbilWorkshop;
+                    if (item.eta) existing.eta = item.eta;
+                    if (item.sto) existing.sto = item.sto;
+                    if (item.plant) existing.plant = item.plant;
                     if (Array.isArray(item.items) && item.items.length > 0) existing.items = item.items.slice();
                 }
             });
@@ -985,10 +994,13 @@
                     qty: String(r.orderQty ?? r.qty ?? "1")
                 };
                 if (!uniqueMap.has(woKey)) {
-                    uniqueMap.set(woKey, { wo: woKey, poNumber: r.customer || "-", typeTransaksi: r.typeTransaksi || "-", spbDate: r.orderDate || "", sjStatus: "pending", statusSheet: "Pending", aging: validAge, remarks: r.remarks || "", location: "MasterWO", picAmbil: r.pic || "-", tanggalAmbilWorkshop: "", items: [itemLine] });
+                    uniqueMap.set(woKey, { wo: woKey, poNumber: r.customer || "-", typeTransaksi: r.typeTransaksi || "-", spbDate: r.orderDate || "", sjStatus: "pending", statusSheet: "Pending", aging: validAge, remarks: r.remarks || "", location: "MasterWO", picAmbil: r.pic || "-", tanggalAmbilWorkshop: "", eta: r.eta || "", sto: r.sto || "", plant: r.plant || "", items: [itemLine] });
                 } else {
                     const existing = uniqueMap.get(woKey);
                     if (validAge !== null) existing.aging = existing.aging === null ? validAge : Math.max(existing.aging, validAge);
+                    if (!existing.eta && r.eta) existing.eta = r.eta;
+                    if (!existing.sto && r.sto) existing.sto = r.sto;
+                    if (!existing.plant && r.plant) existing.plant = r.plant;
                     existing.items.push(itemLine);
                 }
             });
@@ -1019,7 +1031,10 @@
                             .map(r => ({
                                 partNumber: r.partNumber || "-",
                                 name: r.partName || "-",
-                                lackQty: Math.max(1, Number(r.orderQty || 1) - Number(r.supplyQty || 0))
+                                lackQty: Math.max(1, Number(r.orderQty || 1) - Number(r.supplyQty || 0)),
+                                eta: r.eta || "",
+                                sto: r.sto || "",
+                                plant: r.plant || ""
                             }));
                     }
                     if (!missing.length && Array.isArray(p.items) && p.items.length) {
@@ -1035,6 +1050,7 @@
                         status: p.sjStatus || "Pending",
                         pic: p.picAmbil || "-",
                         sto: p.sto || "",
+                        plant: p.plant || "",
                         missingItems: missing
                     };
                 });
@@ -1061,7 +1077,7 @@
                 const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
                 const tagsHtml = miss.length > 0
                     ? `<div class="adm-part-tags">${miss.map(m =>
-                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})${m.eta ? ` · ETA: ${escapeHtml(formatTanggalSaja(m.eta))}` : ""}${m.sto ? ` · STO: ${escapeHtml(m.sto)}` : ""}</span>`
+                        `<span class="adm-part-tag">${escapeHtml(m.partNumber || "-")} · ${escapeHtml(m.name || "-")} (kurang ${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))})${m.eta ? ` · ETA: ${escapeHtml(formatTanggalSaja(m.eta))}` : ""}${m.sto ? ` · STO: ${escapeHtml(m.sto)}` : ""}${(m.plant || item.plant) ? ` · PLANT: ${escapeHtml(m.plant || item.plant)}` : ""}</span>`
                     ).join("")}</div>`
                     : `<div style="margin-top:4px; font-size:0.78rem; color:#64748b;">Belum ada rincian part kurang di sheet (status: ${escapeHtml(item.status || "Pending")}).</div>`;
 
@@ -1190,10 +1206,13 @@
                 const woKey = normalizeWoKey(item.wo);
                 const masterItems = masterWoMap[woKey] || [];
                 const typeTransaksiVal = String(item.typeTransaksi || (masterItems[0]?.typeTransaksi) || "-").trim();
+                const etaVal = item.eta || (masterItems[0]?.eta) || "";
+                const stoVal = item.sto || (masterItems[0]?.sto) || "";
+                const plantVal = item.plant || (masterItems[0]?.plant) || "";
                 const partList = resolvePartsForCard(item);
                 const picVal = item.picAmbil || item.pic || "-";
                 const tglAmbilVal = item.tanggalAmbilWorkshop || "";
-                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""} ${isDone ? "done sudah diambil" : ""}`.toLowerCase();
+                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""} ${stoVal} ${plantVal} ${isDone ? "done sudah diambil" : ""}`.toLowerCase();
                 const rawImg1 = item.photo1 || "", rawImg2 = item.photo2 || "";
                 const hasImg1 = isValidImageSrc(rawImg1), hasImg2 = isValidImageSrc(rawImg2);
 
@@ -1214,6 +1233,7 @@
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
                         <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
                         <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate))}</div>
+                        <div class="info-row"><span class="info-label">ETA / STO / PLANT:</span> ${escapeHtml(etaVal ? formatTanggalSaja(etaVal) : "-")} / ${escapeHtml(stoVal || "-")} / ${escapeHtml(plantVal || "-")}</div>
                         <div class="info-row"><span class="info-label">Lokasi Physical:</span> <span class="location-highlight">📍 ${escapeHtml(item.location || "-")}</span></div>
                         <div class="info-row"><span class="info-label">${isDone ? "Mekanik yang Ambil:" : "PIC:"}</span> ${escapeHtml(picVal)}</div>
                         <div class="info-row"><span class="info-label">Date:</span> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>
@@ -1291,6 +1311,10 @@
             stoInput.value = spItem.sto || admItem.sto || "";
             stoInput.disabled = !cop;
 
+            const plantInput = document.getElementById("editPlant");
+            plantInput.value = spItem.plant || admItem.plant || "";
+            plantInput.disabled = !cop;
+
             const missingList = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
                 ? admItem.missingItems
                 : (Array.isArray(spItem.missingItems) ? spItem.missingItems : []);
@@ -1364,13 +1388,15 @@
             const etaInputs = Array.from(document.querySelectorAll(".edit-part-eta"));
             const stoInputs = Array.from(document.querySelectorAll(".edit-part-sto"));
             const globalStoVal = document.getElementById("editSto").value.trim();
+            const globalPlantVal = document.getElementById("editPlant").value.trim();
 
             const remainingMissing = cbs.length > 0
                 ? baseMissing
                     .map((m, i) => ({
                         ...m,
                         eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                        sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+                        sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                        plant: m.plant || globalPlantVal
                     }))
                     .filter((_, i) => !(cbs[i] && cbs[i].checked))
                 : [];
@@ -1379,7 +1405,8 @@
                 ? baseMissing.map((m, i) => ({
                     partNumber: m.partNumber || "-",
                     eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                    sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+                    sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                    plant: m.plant || globalPlantVal
                 }))
                 : [];
 
@@ -1416,6 +1443,7 @@
                 stoItems: stoItems,
                 eta: latestEta,
                 sto: globalStoVal,
+                plant: globalPlantVal,
                 isPartial: remainingMissing.length > 0
             };
 
@@ -1429,7 +1457,7 @@
             cachedPendingAdmList = cachedPendingAdmList
                 .map(x => {
                     if (normalizeWoKey(x.wo) !== key) return x;
-                    return { ...x, status: nextStatus, sto: globalStoVal, missingItems: remainingMissing };
+                    return { ...x, status: nextStatus, sto: globalStoVal, plant: globalPlantVal, missingItems: remainingMissing };
                 })
                 .filter(x => nextStatus !== "ready" || x.missingItems.length > 0);
 
@@ -1442,6 +1470,8 @@
                     picAmbil: payload.picAmbil,
                     tanggalAmbilWorkshop: payload.tanggalAmbilWorkshop,
                     sto: globalStoVal,
+                    plant: globalPlantVal,
+                    eta: latestEta || p.eta,
                     items: mergedItems,
                     missingItems: remainingMissing
                 };
@@ -1487,8 +1517,8 @@
 
             const filtered = sourceList.filter(item => {
                 if (!q) return true;
-                const missText = (item.missingItems || []).map(m => `${m.partNumber || ""} ${m.name || ""} ${m.sto || ""}`).join(" ");
-                return `${item.wo || ""} ${item.poNumber || ""} ${item.sto || ""} ${missText}`.toLowerCase().includes(q);
+                const missText = (item.missingItems || []).map(m => `${m.partNumber || ""} ${m.name || ""} ${m.sto || ""} ${m.plant || ""}`).join(" ");
+                return `${item.wo || ""} ${item.poNumber || ""} ${item.sto || ""} ${item.plant || ""} ${missText}`.toLowerCase().includes(q);
             });
 
             if (!filtered.length) {
@@ -1523,7 +1553,7 @@
                             </div>
                         </div>
                     `).join("")
-                    : `<div class="checklist-empty">Belum ada rincian part kurang. Kamu tetap bisa isi STO Umum di atas.</div>`;
+                    : `<div class="checklist-empty">Belum ada rincian part kurang. Kamu tetap bisa isi STO Umum / PLANT di atas.</div>`;
 
                 return `
                     <div class="card pending-card">
@@ -1535,9 +1565,13 @@
                             <label>STO Umum WO ${escapeHtml(woKey)} (Opsional)</label>
                             <input type="text" id="globalSto_${safeId}" value="${escapeHtml(item.sto || "")}" placeholder="Contoh: STO-123456">
                         </div>
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label>PLANT WO ${escapeHtml(woKey)} (Kolom X)</label>
+                            <input type="text" id="globalPlant_${safeId}" value="${escapeHtml(item.plant || "")}" placeholder="Contoh: MLW / BPN">
+                        </div>
                         ${rowsHtml}
                         <button type="button" class="btn-submit" style="margin-top:10px; background:#7e22ce;" onclick="saveStoEtaForWo('${escapeHtml(woKey)}')">
-                            <i class="fa-solid fa-floppy-disk"></i> Simpan ETA & STO WO ${escapeHtml(woKey)}
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan ETA, STO & PLANT WO ${escapeHtml(woKey)}
                         </button>
                     </div>
                 `;
@@ -1558,6 +1592,7 @@
             if (!item) return;
 
             const globalStoVal = (document.getElementById(`globalSto_${safeId}`)?.value || "").trim();
+            const globalPlantVal = (document.getElementById(`globalPlant_${safeId}`)?.value || "").trim();
             const etaInputs = Array.from(document.querySelectorAll(`.stoeta-eta-${safeId}`));
             const stoInputs = Array.from(document.querySelectorAll(`.stoeta-sto-${safeId}`));
             const baseMissing = Array.isArray(item.missingItems) ? item.missingItems : [];
@@ -1565,13 +1600,15 @@
             const updatedMissing = baseMissing.map((m, i) => ({
                 ...m,
                 eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                plant: m.plant || globalPlantVal
             }));
 
             const stoItems = baseMissing.map((m, i) => ({
                 partNumber: m.partNumber || "-",
                 eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                plant: m.plant || globalPlantVal
             }));
 
             const etaList = updatedMissing.map(m => m.eta).filter(Boolean);
@@ -1588,24 +1625,24 @@
                     missingItems: updatedMissing,
                     stoItems: stoItems,
                     eta: latestEta,
-                    sto: globalStoVal
+                    sto: globalStoVal,
+                    plant: globalPlantVal
                 })
             });
 
-            // Perbarui state lokal supaya langsung tampil di dashboard utama
             cachedPendingAdmList = cachedPendingAdmList.map(x =>
                 normalizeWoKey(x.wo) === key
-                    ? { ...x, sto: globalStoVal, missingItems: updatedMissing }
+                    ? { ...x, sto: globalStoVal, plant: globalPlantVal, missingItems: updatedMissing }
                     : x
             );
             cachedParts = cachedParts.map(p =>
                 normalizeWoKey(p.wo) === key
-                    ? { ...p, sto: globalStoVal, missingItems: updatedMissing }
+                    ? { ...p, sto: globalStoVal, plant: globalPlantVal, eta: latestEta || p.eta, missingItems: updatedMissing }
                     : p
             );
 
             updateStats(cachedParts);
-            alert(`ETA & STO untuk WO ${key} berhasil disimpan.`);
+            alert(`ETA, STO & PLANT untuk WO ${key} berhasil disimpan.`);
         }
 
         async function openPendingWarehouse() {
