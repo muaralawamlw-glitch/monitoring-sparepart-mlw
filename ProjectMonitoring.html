@@ -316,7 +316,7 @@
             background: #fff;
             width: 100%;
         }
-        .edit-part-eta:disabled, .edit-part-sto:disabled, #editSto:disabled {
+        .edit-part-eta:disabled, .edit-part-sto:disabled, #editPlant:disabled {
             background: #f1f5f9;
             color: #94a3b8;
             cursor: not-allowed;
@@ -565,7 +565,7 @@
                 <button class="btn-refresh" onclick="renderParts()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
             </div>
             <div class="search-box search-filter-bar">
-                <input type="text" id="searchInput" oninput="onSearchInput()" onkeyup="onSearchInput()" placeholder="🔍 Ketik No. Order (WO), PO Number, SPB Date, atau Nama Part...">
+                <input type="text" id="searchInput" oninput="onSearchInput()" onkeyup="onSearchInput()" placeholder="🔍 Ketik No. Order (WO), Customer, PO Number, SPB Date, atau Nama Part...">
                 <select id="filterTypeTransaksi" onchange="filterSpareparts()">
                     <option value="">Semua Type Transaksi</option>
                     <option value="Warranty">Warranty</option>
@@ -655,7 +655,7 @@
                     Perubahan di sini langsung masuk ke <strong>MasterWO Kolom V (ETA), Kolom W (STO) & Kolom X (PLANT)</strong> serta otomatis tampil di dashboard utama.
                 </p>
                 <div class="search-box">
-                    <input type="text" id="stoEtaSearchInput" oninput="renderStoEtaList()" placeholder="🔍 Cari No. WO, PO, Part Number, atau Nama Part...">
+                    <input type="text" id="stoEtaSearchInput" oninput="renderStoEtaList()" placeholder="🔍 Cari No. WO, Customer, PO, Part Number, atau Nama Part...">
                 </div>
             </div>
             <div id="stoEtaList" class="card-list"></div>
@@ -701,10 +701,6 @@
                 <div class="form-group">
                     <label>Date take to Workshop</label>
                     <input type="date" id="editTanggalAmbil">
-                </div>
-                <div class="form-group">
-                    <label>STO Umum (Masuk ke MasterWO Kolom W — Khusus COP)</label>
-                    <input type="text" id="editSto" placeholder="Contoh: STO-123456">
                 </div>
                 <div class="form-group">
                     <label>PLANT (Masuk ke MasterWO Kolom X — Khusus COP)</label>
@@ -846,6 +842,7 @@
                     partNumber: String(r.partNumber || r.model || "-").trim(),
                     name: String(r.partName || r.name || (r.sn ? `SN: ${r.sn}` : (r.customer || woKey))).trim(),
                     qty: String(r.orderQty ?? r.qty ?? "1"),
+                    customer: String(r.customer || "").trim(),
                     typeTransaksi: String(r.typeTransaksi || "").trim(),
                     statusSheet: String(r.statusSheet || "").trim(),
                     aging: r.aging ?? "",
@@ -969,6 +966,7 @@
                     if (item.photo2) existing.photo2 = item.photo2;
                     if (item.location) existing.location = item.location;
                     if (item.picAmbil || item.pic) existing.picAmbil = item.picAmbil || item.pic;
+                    if (item.customer) existing.customer = item.customer;
                     if (item.spbDate) existing.spbDate = item.spbDate;
                     if (item.tanggalAmbilWorkshop) existing.tanggalAmbilWorkshop = item.tanggalAmbilWorkshop;
                     if (item.eta) existing.eta = item.eta;
@@ -994,10 +992,11 @@
                     qty: String(r.orderQty ?? r.qty ?? "1")
                 };
                 if (!uniqueMap.has(woKey)) {
-                    uniqueMap.set(woKey, { wo: woKey, poNumber: r.customer || "-", typeTransaksi: r.typeTransaksi || "-", spbDate: r.orderDate || "", sjStatus: "pending", statusSheet: "Pending", aging: validAge, remarks: r.remarks || "", location: "MasterWO", picAmbil: r.pic || "-", tanggalAmbilWorkshop: "", eta: r.eta || "", sto: r.sto || "", plant: r.plant || "", items: [itemLine] });
+                    uniqueMap.set(woKey, { wo: woKey, customer: r.customer || "-", poNumber: r.customer || "-", typeTransaksi: r.typeTransaksi || "-", spbDate: r.orderDate || "", sjStatus: "pending", statusSheet: "Pending", aging: validAge, remarks: r.remarks || "", location: "MasterWO", picAmbil: r.pic || "-", tanggalAmbilWorkshop: "", eta: r.eta || "", sto: r.sto || "", plant: r.plant || "", items: [itemLine] });
                 } else {
                     const existing = uniqueMap.get(woKey);
                     if (validAge !== null) existing.aging = existing.aging === null ? validAge : Math.max(existing.aging, validAge);
+                    if (!existing.customer && r.customer) existing.customer = r.customer;
                     if (!existing.eta && r.eta) existing.eta = r.eta;
                     if (!existing.sto && r.sto) existing.sto = r.sto;
                     if (!existing.plant && r.plant) existing.plant = r.plant;
@@ -1023,6 +1022,8 @@
                 })
                 .map(p => {
                     const woKey = normalizeWoKey(p.wo);
+                    const masterItems = masterWoMap[woKey] || [];
+                    const customerVal = String(p.customer || (masterItems[0]?.customer) || p.poNumber || "-").trim();
                     let missing = Array.isArray(p.missingItems) ? p.missingItems : [];
                     if (!missing.length) {
                         const masterRows = masterWoRowsRaw.filter(r => normalizeWoKey(r.wo) === woKey);
@@ -1046,6 +1047,7 @@
                     }
                     return {
                         wo: woKey,
+                        customer: customerVal,
                         poNumber: p.poNumber || "-",
                         status: p.sjStatus || "Pending",
                         pic: p.picAmbil || "-",
@@ -1074,6 +1076,9 @@
             }
 
             el.innerHTML = list.slice(0, 5).map(item => {
+                const woKey = normalizeWoKey(item.wo);
+                const masterItems = masterWoMap[woKey] || [];
+                const customerVal = String(item.customer || (masterItems[0]?.customer) || item.poNumber || "-").trim();
                 const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
                 const tagsHtml = miss.length > 0
                     ? `<div class="adm-part-tags">${miss.map(m =>
@@ -1084,7 +1089,7 @@
                 return `
                     <div class="wh-row" style="flex-direction:column; align-items:flex-start;">
                         <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <span><strong>WO ${escapeHtml(item.wo)}</strong> · PO: ${escapeHtml(item.poNumber || "-")} · PIC: ${escapeHtml(item.pic || "-")}</span>
+                            <span><strong>WO ${escapeHtml(item.wo)}</strong> · Customer: ${escapeHtml(customerVal)} · PIC: ${escapeHtml(item.pic || "-")}</span>
                             <button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo)}')">
                                 <i class="fa-solid fa-pen-to-square"></i> Edit / Ready
                             </button>
@@ -1205,6 +1210,7 @@
 
                 const woKey = normalizeWoKey(item.wo);
                 const masterItems = masterWoMap[woKey] || [];
+                const customerVal = String(item.customer || (masterItems[0]?.customer) || item.poNumber || "-").trim();
                 const typeTransaksiVal = String(item.typeTransaksi || (masterItems[0]?.typeTransaksi) || "-").trim();
                 const etaVal = item.eta || (masterItems[0]?.eta) || "";
                 const stoVal = item.sto || (masterItems[0]?.sto) || "";
@@ -1212,7 +1218,7 @@
                 const partList = resolvePartsForCard(item);
                 const picVal = item.picAmbil || item.pic || "-";
                 const tglAmbilVal = item.tanggalAmbilWorkshop || "";
-                const searchText = `${item.wo || ""} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""} ${stoVal} ${plantVal} ${isDone ? "done sudah diambil" : ""}`.toLowerCase();
+                const searchText = `${item.wo || ""} ${customerVal} ${typeTransaksiVal} ${item.poNumber || ""} ${item.spbDate || ""} ${picVal} ${item.location || ""} ${stoVal} ${plantVal} ${isDone ? "done sudah diambil" : ""}`.toLowerCase();
                 const rawImg1 = item.photo1 || "", rawImg2 = item.photo2 || "";
                 const hasImg1 = isValidImageSrc(rawImg1), hasImg2 = isValidImageSrc(rawImg2);
 
@@ -1231,6 +1237,7 @@
                         </div>
                         ${isDone ? `<div class="done-info-box"><i class="fa-solid fa-circle-check"></i> <strong>Sudah diambil oleh:</strong> ${escapeHtml(picVal)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${escapeHtml(tglAmbilVal ? formatTanggalSaja(tglAmbilVal) : "-")}</div>` : ""}
                         <div class="info-row"><span class="info-label">No. Order (WO):</span> ${escapeHtml(item.wo || "-")}</div>
+                        <div class="info-row"><span class="info-label">Customer:</span> ${escapeHtml(customerVal)}</div>
                         <div class="info-row"><span class="info-label">Type Transaksi:</span> ${escapeHtml(typeTransaksiVal)}</div>
                         <div class="info-row"><span class="info-label">SPB Date:</span> ${escapeHtml(formatTanggalSaja(item.spbDate))}</div>
                         <div class="info-row"><span class="info-label">ETA / STO / PLANT:</span> ${escapeHtml(etaVal ? formatTanggalSaja(etaVal) : "-")} / ${escapeHtml(stoVal || "-")} / ${escapeHtml(plantVal || "-")}</div>
@@ -1306,10 +1313,6 @@
             document.getElementById("editLocation").value = spItem.location || "";
             document.getElementById("editPic").value = spItem.picAmbil || spItem.pic || admItem.pic || "";
             document.getElementById("editTanggalAmbil").value = (spItem.tanggalAmbilWorkshop || "").slice(0, 10);
-
-            const stoInput = document.getElementById("editSto");
-            stoInput.value = spItem.sto || admItem.sto || "";
-            stoInput.disabled = !cop;
 
             const plantInput = document.getElementById("editPlant");
             plantInput.value = spItem.plant || admItem.plant || "";
@@ -1387,15 +1390,15 @@
             const cbs = Array.from(document.querySelectorAll(".edit-miss-cb"));
             const etaInputs = Array.from(document.querySelectorAll(".edit-part-eta"));
             const stoInputs = Array.from(document.querySelectorAll(".edit-part-sto"));
-            const globalStoVal = document.getElementById("editSto").value.trim();
             const globalPlantVal = document.getElementById("editPlant").value.trim();
+            const globalStoVal = (stoInputs[0]?.value || "").trim() || spItem.sto || admItem.sto || "";
 
             const remainingMissing = cbs.length > 0
                 ? baseMissing
                     .map((m, i) => ({
                         ...m,
                         eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                        sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                        sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || ""),
                         plant: m.plant || globalPlantVal
                     }))
                     .filter((_, i) => !(cbs[i] && cbs[i].checked))
@@ -1405,7 +1408,7 @@
                 ? baseMissing.map((m, i) => ({
                     partNumber: m.partNumber || "-",
                     eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                    sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                    sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || ""),
                     plant: m.plant || globalPlantVal
                 }))
                 : [];
@@ -1517,8 +1520,11 @@
 
             const filtered = sourceList.filter(item => {
                 if (!q) return true;
+                const woKey = normalizeWoKey(item.wo);
+                const masterItems = masterWoMap[woKey] || [];
+                const customerVal = String(item.customer || (masterItems[0]?.customer) || item.poNumber || "-").trim();
                 const missText = (item.missingItems || []).map(m => `${m.partNumber || ""} ${m.name || ""} ${m.sto || ""} ${m.plant || ""}`).join(" ");
-                return `${item.wo || ""} ${item.poNumber || ""} ${item.sto || ""} ${item.plant || ""} ${missText}`.toLowerCase().includes(q);
+                return `${item.wo || ""} ${customerVal} ${item.poNumber || ""} ${item.sto || ""} ${item.plant || ""} ${missText}`.toLowerCase().includes(q);
             });
 
             if (!filtered.length) {
@@ -1530,6 +1536,8 @@
 
             listEl.innerHTML = filtered.map(item => {
                 const woKey = normalizeWoKey(item.wo);
+                const masterItems = masterWoMap[woKey] || [];
+                const customerVal = String(item.customer || (masterItems[0]?.customer) || item.poNumber || "-").trim();
                 const safeId = woKey.replace(/[^A-Z0-9]/g, "_");
                 const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
 
@@ -1553,17 +1561,13 @@
                             </div>
                         </div>
                     `).join("")
-                    : `<div class="checklist-empty">Belum ada rincian part kurang. Kamu tetap bisa isi STO Umum / PLANT di atas.</div>`;
+                    : `<div class="checklist-empty">Belum ada rincian part kurang. Kamu tetap bisa isi PLANT di atas.</div>`;
 
                 return `
                     <div class="card pending-card">
                         <div class="card-header">
                             <span class="po-badge">WO: ${escapeHtml(woKey)}</span>
-                            <span class="status-sj sj-pending">PO: ${escapeHtml(item.poNumber || "-")}</span>
-                        </div>
-                        <div class="form-group" style="margin-bottom:10px;">
-                            <label>STO Umum WO ${escapeHtml(woKey)} (Opsional)</label>
-                            <input type="text" id="globalSto_${safeId}" value="${escapeHtml(item.sto || "")}" placeholder="Contoh: STO-123456">
+                            <span class="status-sj sj-pending">Customer: ${escapeHtml(customerVal)}</span>
                         </div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label>PLANT WO ${escapeHtml(woKey)} (Kolom X)</label>
@@ -1591,23 +1595,23 @@
             const item = sourceList.find(x => normalizeWoKey(x.wo) === key);
             if (!item) return;
 
-            const globalStoVal = (document.getElementById(`globalSto_${safeId}`)?.value || "").trim();
             const globalPlantVal = (document.getElementById(`globalPlant_${safeId}`)?.value || "").trim();
             const etaInputs = Array.from(document.querySelectorAll(`.stoeta-eta-${safeId}`));
             const stoInputs = Array.from(document.querySelectorAll(`.stoeta-sto-${safeId}`));
             const baseMissing = Array.isArray(item.missingItems) ? item.missingItems : [];
+            const globalStoVal = (stoInputs[0]?.value || "").trim() || item.sto || "";
 
             const updatedMissing = baseMissing.map((m, i) => ({
                 ...m,
                 eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || ""),
                 plant: m.plant || globalPlantVal
             }));
 
             const stoItems = baseMissing.map((m, i) => ({
                 partNumber: m.partNumber || "-",
                 eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
-                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal),
+                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || ""),
                 plant: m.plant || globalPlantVal
             }));
 
