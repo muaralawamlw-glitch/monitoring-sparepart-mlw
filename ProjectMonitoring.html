@@ -548,6 +548,10 @@
                     <div class="menu-icon" style="background:#fefce8; color:#ca8a04;"><i class="fa-solid fa-square-plus"></i></div>
                     <div class="menu-info"><h3>Input / Update Sparepart</h3><p>Pilih/ketik No. WO lalu ceklis sparepart yang tersedia</p></div>
                 </div>
+                <div class="menu-card" onclick="openStoEtaView()">
+                    <div class="menu-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div class="menu-info"><h3>Update STO & ETA (COP)</h3><p>Khusus atasan/COP untuk isi ETA (Kol. V) & STO (Kol. W) per WO</p></div>
+                </div>
                 <div class="menu-card" onclick="switchPage('mapView')">
                     <div class="menu-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-map-location-dot"></i></div>
                     <div class="menu-info"><h3>Denah Zona Staging</h3><p>Panduan titik penempatan Rak Biru & Area Papan Tulis</p></div>
@@ -638,6 +642,24 @@
                     <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Simpan & Tambah ke Daftar</button>
                 </form>
             </div>
+        </div>
+
+        <div id="stoEtaView" class="page-view">
+            <div class="top-actions">
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+                <button class="btn-refresh" onclick="refreshStoEtaView()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
+            </div>
+            <div class="form-card" style="margin-bottom:14px;">
+                <h3 style="margin-bottom:6px;"><i class="fa-solid fa-calendar-check" style="color:#7e22ce;"></i> Update STO & ETA (Khusus COP)</h3>
+                <p style="font-size:0.84rem; color:#64748b; margin-bottom:12px;">
+                    Perubahan di sini langsung masuk ke <strong>MasterWO Kolom V (ETA) & Kolom W (STO)</strong> serta otomatis tampil di dashboard utama.
+                </p>
+                <div class="search-box">
+                    <input type="text" id="stoEtaSearchInput" oninput="renderStoEtaList()" placeholder="🔍 Cari No. WO, PO, Part Number, atau Nama Part...">
+                </div>
+            </div>
+            <div id="stoEtaList" class="card-list"></div>
+            <div class="no-results" id="stoEtaEmpty">Tidak ada WO Pending Part yang ditemukan.</div>
         </div>
 
         <div id="mapView" class="page-view">
@@ -1430,6 +1452,160 @@
             renderCardList(cachedParts);
             filterSpareparts();
             alert(`WO ${key} diperbarui menjadi ${nextStatus.toUpperCase()}.`);
+        }
+
+        async function openStoEtaView() {
+            if (!isCop()) {
+                const pin = prompt("Menu ini khusus COP / Atasan. Masukkan PIN COP:");
+                if (!pin || !pin.trim()) return;
+                sessionStorage.setItem(COP_PIN_KEY, pin.trim());
+                currentRole = "cop";
+                sessionStorage.setItem(COP_ROLE_KEY, "cop");
+                applyRolePermissions();
+            }
+            switchPage("stoEtaView", true);
+            await refreshStoEtaView();
+        }
+
+        async function refreshStoEtaView() {
+            const listEl = document.getElementById("stoEtaList");
+            if (listEl) listEl.innerHTML = '<div style="text-align:center; padding:20px; color:#fff;">⏳ Memuat daftar WO Pending Part...</div>';
+            const parts = await fetchPartsFromCloud();
+            updateStats(parts);
+            renderStoEtaList();
+        }
+
+        function renderStoEtaList() {
+            const listEl = document.getElementById("stoEtaList");
+            const emptyEl = document.getElementById("stoEtaEmpty");
+            if (!listEl || !emptyEl) return;
+
+            const q = (document.getElementById("stoEtaSearchInput")?.value || "").toLowerCase().trim();
+            const sourceList = cachedPendingAdmList.length > 0
+                ? cachedPendingAdmList
+                : buildPendingAdmFallback(cachedParts);
+
+            const filtered = sourceList.filter(item => {
+                if (!q) return true;
+                const missText = (item.missingItems || []).map(m => `${m.partNumber || ""} ${m.name || ""} ${m.sto || ""}`).join(" ");
+                return `${item.wo || ""} ${item.poNumber || ""} ${item.sto || ""} ${missText}`.toLowerCase().includes(q);
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = "";
+                emptyEl.style.display = "block";
+                return;
+            }
+            emptyEl.style.display = "none";
+
+            listEl.innerHTML = filtered.map(item => {
+                const woKey = normalizeWoKey(item.wo);
+                const safeId = woKey.replace(/[^A-Z0-9]/g, "_");
+                const miss = Array.isArray(item.missingItems) ? item.missingItems : [];
+
+                const rowsHtml = miss.length > 0
+                    ? `
+                        <div class="edit-part-grid-header" style="grid-template-columns: 1.1fr 1.5fr 0.6fr 1fr 1fr;">
+                            <div>Part Number</div>
+                            <div>Item Part</div>
+                            <div style="text-align:center;">Qty</div>
+                            <div>ETA (Kol. V)</div>
+                            <div>STO (Kol. W)</div>
+                        </div>
+                    ` + miss.map((m, idx) => `
+                        <div class="edit-part-check" style="margin-bottom:6px;">
+                            <div class="edit-part-grid" style="grid-template-columns: 1.1fr 1.5fr 0.6fr 1fr 1fr;">
+                                <div style="font-weight:bold;">${escapeHtml(m.partNumber || "-")}</div>
+                                <div>${escapeHtml(m.name || "-")}</div>
+                                <div style="text-align:center;"><span class="aging-pill">-${escapeHtml(String(m.lackQty ?? m.orderQty ?? 1))}</span></div>
+                                <input type="date" class="edit-part-eta stoeta-eta-${safeId}" data-idx="${idx}" value="${escapeHtml((m.eta || "").slice(0, 10))}">
+                                <input type="text" class="edit-part-sto stoeta-sto-${safeId}" data-idx="${idx}" value="${escapeHtml(m.sto || item.sto || "")}" placeholder="STO-...">
+                            </div>
+                        </div>
+                    `).join("")
+                    : `<div class="checklist-empty">Belum ada rincian part kurang. Kamu tetap bisa isi STO Umum di atas.</div>`;
+
+                return `
+                    <div class="card pending-card">
+                        <div class="card-header">
+                            <span class="po-badge">WO: ${escapeHtml(woKey)}</span>
+                            <span class="status-sj sj-pending">PO: ${escapeHtml(item.poNumber || "-")}</span>
+                        </div>
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label>STO Umum WO ${escapeHtml(woKey)} (Opsional)</label>
+                            <input type="text" id="globalSto_${safeId}" value="${escapeHtml(item.sto || "")}" placeholder="Contoh: STO-123456">
+                        </div>
+                        ${rowsHtml}
+                        <button type="button" class="btn-submit" style="margin-top:10px; background:#7e22ce;" onclick="saveStoEtaForWo('${escapeHtml(woKey)}')">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan ETA & STO WO ${escapeHtml(woKey)}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function saveStoEtaForWo(woKey) {
+            if (!isCop()) {
+                alert("Hanya COP / Atasan yang boleh menyimpan ETA & STO.");
+                return;
+            }
+            const key = normalizeWoKey(woKey);
+            const safeId = key.replace(/[^A-Z0-9]/g, "_");
+            const sourceList = cachedPendingAdmList.length > 0
+                ? cachedPendingAdmList
+                : buildPendingAdmFallback(cachedParts);
+            const item = sourceList.find(x => normalizeWoKey(x.wo) === key);
+            if (!item) return;
+
+            const globalStoVal = (document.getElementById(`globalSto_${safeId}`)?.value || "").trim();
+            const etaInputs = Array.from(document.querySelectorAll(`.stoeta-eta-${safeId}`));
+            const stoInputs = Array.from(document.querySelectorAll(`.stoeta-sto-${safeId}`));
+            const baseMissing = Array.isArray(item.missingItems) ? item.missingItems : [];
+
+            const updatedMissing = baseMissing.map((m, i) => ({
+                ...m,
+                eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
+                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+            }));
+
+            const stoItems = baseMissing.map((m, i) => ({
+                partNumber: m.partNumber || "-",
+                eta: etaInputs[i] ? etaInputs[i].value : (m.eta || ""),
+                sto: stoInputs[i] ? stoInputs[i].value.trim() : (m.sto || globalStoVal)
+            }));
+
+            const etaList = updatedMissing.map(m => m.eta).filter(Boolean);
+            const latestEta = etaList.length ? etaList.sort().slice(-1)[0] : "";
+
+            await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "update_eta_sto",
+                    copPin: getCopPin(),
+                    wo: key,
+                    missingItems: updatedMissing,
+                    stoItems: stoItems,
+                    eta: latestEta,
+                    sto: globalStoVal
+                })
+            });
+
+            // Perbarui state lokal supaya langsung tampil di dashboard utama
+            cachedPendingAdmList = cachedPendingAdmList.map(x =>
+                normalizeWoKey(x.wo) === key
+                    ? { ...x, sto: globalStoVal, missingItems: updatedMissing }
+                    : x
+            );
+            cachedParts = cachedParts.map(p =>
+                normalizeWoKey(p.wo) === key
+                    ? { ...p, sto: globalStoVal, missingItems: updatedMissing }
+                    : p
+            );
+
+            updateStats(cachedParts);
+            alert(`ETA & STO untuk WO ${key} berhasil disimpan.`);
         }
 
         async function openPendingWarehouse() {
