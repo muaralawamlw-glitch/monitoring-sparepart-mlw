@@ -25,51 +25,113 @@
         }
 
         .navbar {
-            background: rgba(15, 23, 42, 0.88);
+            background: rgba(15, 23, 42, 0.92);
             backdrop-filter: blur(8px);
             color: #fff;
-            padding: 15px 20px;
+            padding: 14px 18px;
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 120;
         }
         .navbar-brand {
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: bold;
             color: #ffcc00;
             display: flex;
             align-items: center;
             gap: 10px;
+            margin-right: auto;
         }
         .navbar-right {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-        .role-btn {
-            background: #334155;
-            color: #fff;
-            border: 1px solid #64748b;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: bold;
+        .hamburger-btn {
+            background: #1e293b;
+            color: #ffcc00;
+            border: 1px solid #475569;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 1.15rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            flex-shrink: 0;
         }
-        .role-btn.cop-active {
-            background: #16a34a;
-            border-color: #22c55e;
+        .hamburger-btn:hover { background: #334155; }
+
+        /* Drawer Menu Garis 3 (Slide dari Kiri) */
+        .drawer-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 200;
+        }
+        .drawer-backdrop.active { display: block; }
+        .nav-drawer {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 300px;
+            max-width: 86vw;
+            height: 100vh;
+            background: #0f172a;
             color: #fff;
+            z-index: 210;
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.45);
+            transition: left 0.22s ease;
         }
+        .nav-drawer.open { left: 0; }
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #334155;
+        }
+        .drawer-header span { font-weight: bold; color: #ffcc00; font-size: 0.95rem; }
+        .drawer-close {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            padding: 6px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .drawer-item {
+            width: 100%;
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 12px 13px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.15s ease;
+        }
+        .drawer-item:hover { background: #334155; border-color: #ffcc00; }
+        .drawer-item.active { background: #fef3c7; color: #0f172a; font-weight: bold; }
+        .drawer-item i { width: 20px; text-align: center; font-size: 1rem; }
+        .drawer-item-text strong { display: block; font-size: 0.9rem; }
+        .drawer-item-text small { display: block; font-size: 0.73rem; opacity: 0.78; }
 
         .container {
             max-width: 820px;
@@ -316,49 +378,14 @@
             background: #fff;
             width: 100%;
         }
-        .edit-part-eta:disabled, .edit-part-sto:disabled, #editPlant:disabled {
-            background: #f1f5f9;
-            color: #94a3b8;
-            cursor: not-allowed;
-        }
         @media (max-width: 680px) {
             .edit-part-grid { grid-template-columns: 1fr; }
             .edit-part-grid-header { display: none; }
         }
 
-        .menu-title {
-            font-size: 1rem;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: #ffffff;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-        }
-        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
-        .menu-card {
-            background: rgba(255, 255, 255, 0.93);
-            backdrop-filter: blur(6px);
-            padding: 18px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            cursor: pointer;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
-            border: 2px solid transparent;
-            transition: all 0.2s ease;
-        }
-        .menu-card:hover { transform: translateY(-3px); border-color: #ffcc00; background: #ffffff; }
-        .menu-icon {
-            width: 50px; height: 50px; border-radius: 10px;
-            background: #f1f5f9; display: flex; align-items: center; justify-content: center;
-            font-size: 1.3rem; color: #0f172a; flex-shrink: 0;
-        }
-        .menu-info h3 { font-size: 1rem; margin-bottom: 4px; }
-        .menu-info p { font-size: 0.8rem; color: #64748b; }
-
         .top-actions {
             display: flex; justify-content: space-between; align-items: center; gap: 10px;
-            margin-bottom: 15px; flex-wrap: wrap; position: sticky; top: 62px; z-index: 90;
+            margin-bottom: 15px; flex-wrap: wrap; position: sticky; top: 68px; z-index: 90;
             padding: 8px 10px; border-radius: 10px;
             background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px);
         }
@@ -369,8 +396,8 @@
         .btn-back { background: rgba(255, 255, 255, 0.92); color: #0f172a; }
         .btn-refresh { background: rgba(239, 246, 255, 0.95); color: #1d4ed8; font-size: 0.8rem; }
 
-        .search-filter-bar { display: grid; grid-template-columns: 1fr 220px; gap: 10px; margin-bottom: 15px; }
-        @media (max-width: 600px) { .search-filter-bar { grid-template-columns: 1fr; } }
+        .search-filter-bar { display: grid; grid-template-columns: 1fr 190px 180px; gap: 10px; margin-bottom: 15px; }
+        @media (max-width: 680px) { .search-filter-bar { grid-template-columns: 1fr; } }
         .search-box input, .search-box select {
             width: 100%; padding: 14px; font-size: 0.95rem; border: 2px solid #cbd5e1;
             border-radius: 10px; outline: none; background: rgba(255, 255, 255, 0.95);
@@ -454,20 +481,58 @@
 </head>
 <body>
     <div class="navbar">
+        <button type="button" class="hamburger-btn" onclick="toggleDrawer(true)" aria-label="Buka Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
         <div class="navbar-brand"><i class="fa-solid fa-truck-monster"></i> WORKSHOP MONITORING UT MLW</div>
         <div class="navbar-right">
-            <button type="button" id="roleBadgeBtn" class="role-btn" onclick="unlockCopMode()">
-                <i class="fa-solid fa-user"></i> Mode Magang / PKL
-            </button>
             <div style="font-size:0.8rem; color:#cbd5e1;" id="liveClock"></div>
         </div>
     </div>
+
+    <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+    <aside id="navDrawer" class="nav-drawer" aria-label="Menu Navigasi">
+        <div class="drawer-header">
+            <span><i class="fa-solid fa-compass"></i> Menu Sistem</span>
+            <button type="button" class="drawer-close" onclick="toggleDrawer(false)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <button type="button" id="nav-homeView" class="drawer-item active" onclick="navigateFromDrawer('homeView')">
+            <i class="fa-solid fa-chart-line" style="color:#ffcc00;"></i>
+            <span class="drawer-item-text"><strong>Dashboard</strong><small>Ringkasan Ready, WH & Pending</small></span>
+        </button>
+
+        <button type="button" id="nav-searchView" class="drawer-item" onclick="navigateFromDrawer('adm')">
+            <i class="fa-solid fa-user-gear" style="color:#60a5fa;"></i>
+            <span class="drawer-item-text"><strong>ADM Monitoring</strong><small>Cek Ready/Pending & edit semua</small></span>
+        </button>
+
+        <button type="button" id="nav-mechanicView" class="drawer-item" onclick="navigateFromDrawer('mechanic')">
+            <i class="fa-solid fa-wrench" style="color:#38bdf8;"></i>
+            <span class="drawer-item-text"><strong>Mekanik (Ambil Part)</strong><small>Lihat Ready & set Done + nama</small></span>
+        </button>
+
+        <button type="button" id="nav-inputView" class="drawer-item" onclick="navigateFromDrawer('inputView')">
+            <i class="fa-solid fa-square-plus" style="color:#facc15;"></i>
+            <span class="drawer-item-text"><strong>Input Sparepart</strong><small>PKL / Umum input WO & checklist</small></span>
+        </button>
+
+        <button type="button" id="nav-stoEtaView" class="drawer-item" onclick="navigateFromDrawer('cop')">
+            <i class="fa-solid fa-calendar-check" style="color:#c084fc;"></i>
+            <span class="drawer-item-text"><strong>COP (ETA, STO & PLANT)</strong><small>Estimasi, standar order & plant</small></span>
+        </button>
+
+        <button type="button" id="nav-mapView" class="drawer-item" onclick="navigateFromDrawer('mapView')">
+            <i class="fa-solid fa-map-location-dot" style="color:#4ade80;"></i>
+            <span class="drawer-item-text"><strong>Denah Zona Staging</strong><small>Lokasi rak & area papan tulis</small></span>
+        </button>
+    </aside>
 
     <div class="container">
         <div id="homeView" class="page-view active">
             <div class="welcome-card">
                 <h2 id="greetingText">Selamat Pagi, Tim! 👋</h2>
-                <p>Silakan pilih menu di bawah ini untuk mencari lokasi sparepart, pantau Process in Warehouse, atau update SPB Date.</p>
+                <p>Dashboard monitoring sparepart. Gunakan tombol <strong>☰</strong> di pojok kiri atas untuk masuk ke menu ADM, Mekanik, Input, atau COP.</p>
             </div>
 
             <div class="stats-grid">
@@ -491,7 +556,7 @@
             <div class="spotlight-card">
                 <div class="spotlight-header">
                     <div>
-                        <div class="spotlight-eyebrow">Focus Monitor </div>
+                        <div class="spotlight-eyebrow">Focus Monitor</div>
                         <h3 class="spotlight-title">Process in Warehouse</h3>
                     </div>
                     <button type="button" class="btn-refresh" onclick="openPendingWarehouse()">
@@ -505,7 +570,7 @@
             <div class="spotlight-card adm-card">
                 <div class="spotlight-header">
                     <div>
-                        <div class="spotlight-eyebrow">Focus Monitor </div>
+                        <div class="spotlight-eyebrow">Focus Monitor</div>
                         <h3 class="spotlight-title">Pending Part</h3>
                     </div>
                     <button type="button" class="btn-refresh" onclick="openPendingAdm()">
@@ -537,35 +602,21 @@
                 </div>
                 <div id="partialWoSummary" style="margin-top:10px; font-size:0.8rem; color:#92400e;"></div>
             </div>
-
-            <div class="menu-title">Menu Utama System</div>
-            <div class="menu-grid">
-                <div class="menu-card" onclick="switchPage('searchView')">
-                    <div class="menu-icon" style="background:#eff6ff; color:#2563eb;"><i class="fa-solid fa-magnifying-glass"></i></div>
-                    <div class="menu-info"><h3>Cari Sparepart & Order</h3><p>Lihat lokasi rak, foto part, & SPB Date (Untuk Mekanik)</p></div>
-                </div>
-                <div class="menu-card" onclick="switchPage('inputView')">
-                    <div class="menu-icon" style="background:#fefce8; color:#ca8a04;"><i class="fa-solid fa-square-plus"></i></div>
-                    <div class="menu-info"><h3>Input / Update Sparepart</h3><p>Pilih/ketik No. WO lalu ceklis sparepart yang tersedia</p></div>
-                </div>
-                <div class="menu-card" onclick="openStoEtaView()">
-                    <div class="menu-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-calendar-check"></i></div>
-                    <div class="menu-info"><h3>Update STO, ETA & PLANT (COP)</h3><p>Khusus atasan/COP untuk isi ETA (Kol. V), STO (Kol. W) & PLANT (Kol. X) per WO</p></div>
-                </div>
-                <div class="menu-card" onclick="switchPage('mapView')">
-                    <div class="menu-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-map-location-dot"></i></div>
-                    <div class="menu-info"><h3>Denah Zona Staging</h3><p>Panduan titik penempatan Rak Biru & Area Papan Tulis</p></div>
-                </div>
-            </div>
         </div>
 
         <div id="searchView" class="page-view">
             <div class="top-actions">
-                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard</button>
                 <button class="btn-refresh" onclick="renderParts()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
             </div>
             <div class="search-box search-filter-bar">
-                <input type="text" id="searchInput" oninput="onSearchInput()" onkeyup="onSearchInput()" placeholder="🔍 Ketik No. Order (WO), Customer, PO Number, SPB Date, atau Nama Part...">
+                <input type="text" id="searchInput" oninput="onSearchInput()" onkeyup="onSearchInput()" placeholder="🔍 Ketik No. WO, Customer, PO, atau Nama Part...">
+                <select id="filterStatusView" onchange="filterSpareparts()">
+                    <option value="">Semua Status</option>
+                    <option value="ready">Ready</option>
+                    <option value="pending">Pending</option>
+                    <option value="done">Done</option>
+                </select>
                 <select id="filterTypeTransaksi" onchange="filterSpareparts()">
                     <option value="">Semua Type Transaksi</option>
                     <option value="Warranty">Warranty</option>
@@ -578,10 +629,10 @@
 
         <div id="inputView" class="page-view">
             <div class="top-actions">
-                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard</button>
             </div>
             <div class="form-card">
-                <h3 style="margin-bottom: 15px;">Form Input Sparepart & SPB Date</h3>
+                <h3 style="margin-bottom: 15px;">Form Input Sparepart & SPB Date (PKL / Umum)</h3>
                 <form id="addPartForm" onsubmit="handleAddPart(event)">
                     <div class="form-group">
                         <label>No. Work Order (WO)</label>
@@ -646,13 +697,13 @@
 
         <div id="stoEtaView" class="page-view">
             <div class="top-actions">
-                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button>
+                <button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard</button>
                 <button class="btn-refresh" onclick="refreshStoEtaView()"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
             </div>
             <div class="form-card" style="margin-bottom:14px;">
-                <h3 style="margin-bottom:6px;"><i class="fa-solid fa-calendar-check" style="color:#7e22ce;"></i> Update STO, ETA & PLANT (Khusus COP)</h3>
+                <h3 style="margin-bottom:6px;"><i class="fa-solid fa-calendar-check" style="color:#7e22ce;"></i> Menu COP · Estimasi (ETA), Standar Order (STO) & PLANT</h3>
                 <p style="font-size:0.84rem; color:#64748b; margin-bottom:12px;">
-                    Perubahan di sini langsung masuk ke <strong>MasterWO Kolom V (ETA), Kolom W (STO) & Kolom X (PLANT)</strong> serta otomatis tampil di dashboard utama.
+                    Khusus WO <strong>Pending Part</strong>: isi <strong>ETA (Kol. V)</strong>, <strong>STO / Standar Order (Kol. W)</strong> & <strong>PLANT (Kol. X)</strong>.
                 </p>
                 <div class="search-box">
                     <input type="text" id="stoEtaSearchInput" oninput="renderStoEtaList()" placeholder="🔍 Cari No. WO, Customer, PO, Part Number, atau Nama Part...">
@@ -663,7 +714,7 @@
         </div>
 
         <div id="mapView" class="page-view">
-            <div class="top-actions"><button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu</button></div>
+            <div class="top-actions"><button class="btn-back" onclick="switchPage('homeView')"><i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard</button></div>
             <div class="map-card">
                 <h3>📍 Layout Area Staging Sparepart</h3>
                 <div class="zone-box"><strong>[ ZONA A: RAK BIRU UTAMA ]</strong><br><small>Tempat part ukuran sedang & box filter</small></div>
@@ -676,7 +727,7 @@
     <div id="editWoModal" class="edit-modal" onclick="closeEditWoModal(event)">
         <div class="edit-modal-card" onclick="event.stopPropagation()">
             <div class="lightbox-header">
-                <span id="editModalTitle">Edit Sparepart WO</span>
+                <span id="editModalTitle">Edit Sparepart WO (ADM)</span>
                 <button type="button" class="lightbox-close" onclick="closeEditWoModal()">
                     <i class="fa-solid fa-xmark"></i> Tutup
                 </button>
@@ -703,11 +754,11 @@
                     <input type="date" id="editTanggalAmbil">
                 </div>
                 <div class="form-group">
-                    <label>PLANT (Masuk ke MasterWO Kolom X — Khusus COP)</label>
+                    <label>PLANT (Masuk ke MasterWO Kolom X)</label>
                     <input type="text" id="editPlant" placeholder="Contoh: MLW / BPN">
                 </div>
                 <div class="form-group">
-                    <label>Checklist Part Kurang (Centang = Ready, ETA & STO Khusus COP)</label>
+                    <label>Checklist Part Kurang (Centang = Ready, ETA & STO)</label>
                     <div id="editMissingChecklist"></div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -741,7 +792,7 @@
                     <input type="date" id="doneTakenDate" required>
                 </div>
                 <button type="submit" class="btn-submit">
-                    <i class="fa-solid fa-check"></i> Simpan Status Done / Sudah Diambil
+                    <i class="fa-solid fa-check"></i> Simpan Done & Mekanik Pengambil
                 </button>
             </form>
         </div>
@@ -756,10 +807,9 @@
 
     <script>
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2pHNJEnVsuqxhlDWwXYYkKEyQHTFGP9D8Yaje_xOyXorSDjRBqKPpeB-ZJ-7VWNXN/exec";
-        const COP_ROLE_KEY = "ut_mlw_cop_unlocked";
         const COP_PIN_KEY = "ut_mlw_cop_pin";
 
-        let currentRole = sessionStorage.getItem(COP_ROLE_KEY) === "cop" ? "cop" : "intern";
+        let activeMenuMode = "home";
         let uploadedPhoto1Base64 = "";
         let uploadedPhoto2Base64 = "";
         let masterWoMap = {};
@@ -772,38 +822,70 @@
         let cachedSummaryStats = null;
         let cachedPendingAdmList = [];
 
-        function isCop() { return currentRole === "cop"; }
         function getCopPin() { return sessionStorage.getItem(COP_PIN_KEY) || ""; }
 
-        function unlockCopMode() {
-            if (isCop()) {
-                currentRole = "intern";
-                sessionStorage.removeItem(COP_ROLE_KEY);
-                sessionStorage.removeItem(COP_PIN_KEY);
-                applyRolePermissions();
-                return;
-            }
-            const pin = prompt("Masukkan PIN COP / Atasan:");
-            if (!pin || !pin.trim()) return;
-            sessionStorage.setItem(COP_PIN_KEY, pin.trim());
-            currentRole = "cop";
-            sessionStorage.setItem(COP_ROLE_KEY, "cop");
-            applyRolePermissions();
+        function toggleDrawer(open) {
+            document.getElementById("navDrawer").classList.toggle("open", Boolean(open));
+            document.getElementById("drawerBackdrop").classList.toggle("active", Boolean(open));
         }
 
-        function applyRolePermissions() {
-            const cop = isCop();
+        function setDrawerActive(navId) {
+            document.querySelectorAll(".drawer-item").forEach(el => el.classList.remove("active"));
+            const target = document.getElementById(navId);
+            if (target) target.classList.add("active");
+        }
 
-            document.querySelectorAll("#admSpotlightList .btn-edit-wo, .card.pending-card .btn-edit-wo").forEach(btn => {
-                btn.style.display = cop ? "inline-flex" : "none";
-            });
-
-            const badge = document.getElementById("roleBadgeBtn");
-            if (badge) {
-                badge.classList.toggle("cop-active", cop);
-                badge.innerHTML = cop
-                    ? '<i class="fa-solid fa-user-shield"></i> Mode COP (Aktif)'
-                    : '<i class="fa-solid fa-user"></i> Mode Magang / PKL';
+        async function navigateFromDrawer(mode) {
+            toggleDrawer(false);
+            if (mode === "homeView") {
+                activeMenuMode = "home";
+                setDrawerActive("nav-homeView");
+                switchPage("homeView");
+                return;
+            }
+            if (mode === "adm") {
+                activeMenuMode = "adm";
+                pendingWarehouseOnly = false;
+                pendingAdmOnly = false;
+                document.getElementById("filterStatusView").value = "";
+                setDrawerActive("nav-searchView");
+                switchPage("searchView", true);
+                const parts = await fetchPartsFromCloud();
+                updateStats(parts);
+                renderCardList(parts);
+                filterSpareparts();
+                return;
+            }
+            if (mode === "mechanic") {
+                activeMenuMode = "mechanic";
+                pendingWarehouseOnly = false;
+                pendingAdmOnly = false;
+                document.getElementById("filterStatusView").value = "ready";
+                setDrawerActive("nav-mechanicView");
+                switchPage("searchView", true);
+                const parts = await fetchPartsFromCloud();
+                updateStats(parts);
+                renderCardList(parts);
+                filterSpareparts();
+                return;
+            }
+            if (mode === "inputView") {
+                activeMenuMode = "input";
+                setDrawerActive("nav-inputView");
+                switchPage("inputView");
+                return;
+            }
+            if (mode === "cop") {
+                activeMenuMode = "cop";
+                setDrawerActive("nav-stoEtaView");
+                switchPage("stoEtaView", true);
+                await refreshStoEtaView();
+                return;
+            }
+            if (mode === "mapView") {
+                activeMenuMode = "map";
+                setDrawerActive("nav-mapView");
+                switchPage("mapView");
             }
         }
 
@@ -1098,7 +1180,6 @@
                     </div>
                 `;
             }).join("");
-            applyRolePermissions();
         }
         function renderSparepartPercentageSummary() {
             let total = 0, ready = 0, pending = 0, readyPct = 0, pendingPct = 0;
@@ -1198,10 +1279,13 @@
             noResultsEl.style.display = "none";
             listContainer.innerHTML = "";
             if (!Array.isArray(parts) || parts.length === 0) { noResultsEl.style.display = "block"; return; }
+            const isMechanicMode = activeMenuMode === "mechanic";
+
             parts.forEach(item => {
                 const st = String(item.sjStatus || item.statusSheet || "").trim().toLowerCase();
                 const isDone = st === "done";
                 const isReady = st === "ready" || st === "full";
+                const statusBucket = isDone ? "done" : (isReady ? "ready" : "pending");
                 const cardClass = isDone ? "done-card" : (isReady ? "" : "pending-card");
                 const statusBadgeClass = isDone ? "sj-done" : (isReady ? "sj-ready" : "sj-pending");
                 const statusBadgeText = isDone
@@ -1222,12 +1306,21 @@
                 const rawImg1 = item.photo1 || "", rawImg2 = item.photo2 || "";
                 const hasImg1 = isValidImageSrc(rawImg1), hasImg2 = isValidImageSrc(rawImg2);
 
-                const actionBtnHtml = isReady
-                    ? `<button type="button" class="btn-done-wo" onclick="openDoneWoModal('${escapeHtml(item.wo || "")}')"><i class="fa-solid fa-check"></i> Done</button>`
-                    : (!isDone ? `<button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')"><i class="fa-solid fa-pen-to-square"></i> Edit / Ready</button>` : "");
+                let actionBtnHtml = "";
+                if (isMechanicMode) {
+                    actionBtnHtml = isReady
+                        ? `<button type="button" class="btn-done-wo" onclick="openDoneWoModal('${escapeHtml(item.wo || "")}')"><i class="fa-solid fa-check"></i> Done</button>`
+                        : "";
+                } else {
+                    if (isReady) {
+                        actionBtnHtml = `<button type="button" class="btn-done-wo" onclick="openDoneWoModal('${escapeHtml(item.wo || "")}')"><i class="fa-solid fa-check"></i> Done</button>`;
+                    } else if (!isDone) {
+                        actionBtnHtml = `<button type="button" class="btn-edit-wo" onclick="openEditWoModal('${escapeHtml(item.wo || "")}')"><i class="fa-solid fa-pen-to-square"></i> Edit / Ready</button>`;
+                    }
+                }
 
                 listContainer.insertAdjacentHTML("beforeend", `
-                    <div class="card ${cardClass}" data-search="${escapeHtml(searchText)}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
+                    <div class="card ${cardClass}" data-search="${escapeHtml(searchText)}" data-status="${statusBucket}" data-type="${escapeHtml(typeTransaksiVal.toLowerCase())}" data-pending-wh="${(pendingWarehouseOnly || isPendingWarehouse(item)) ? "1" : "0"}">
                         <div class="card-header">
                             <span class="po-badge">PO: ${escapeHtml(item.poNumber || "-")}</span>
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1252,7 +1345,6 @@
                     </div>
                 `);
             });
-            applyRolePermissions();
         }
 
         function openDoneWoModal(woKey) {
@@ -1298,25 +1390,20 @@
             updateStats(cachedParts);
             renderCardList(cachedParts);
             filterSpareparts();
-            alert(`WO ${key} ditandai Done / Sudah Diambil.`);
+            alert(`WO ${key} ditandai Done (diambil oleh ${mechanicName}).`);
         }
 
         function openEditWoModal(woKey) {
-            if (!isCop()) { alert("Hanya COP / Atasan yang boleh mengedit atau mengisi ETA/STO."); return; }
             const key = normalizeWoKey(woKey);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
-            const cop = isCop();
 
             document.getElementById("editWoKey").value = key;
-            document.getElementById("editModalTitle").innerText = `Edit Sparepart · WO ${key}`;
+            document.getElementById("editModalTitle").innerText = `Edit Sparepart · WO ${key} (ADM)`;
             document.getElementById("editLocation").value = spItem.location || "";
             document.getElementById("editPic").value = spItem.picAmbil || spItem.pic || admItem.pic || "";
             document.getElementById("editTanggalAmbil").value = (spItem.tanggalAmbilWorkshop || "").slice(0, 10);
-
-            const plantInput = document.getElementById("editPlant");
-            plantInput.value = spItem.plant || admItem.plant || "";
-            plantInput.disabled = !cop;
+            document.getElementById("editPlant").value = spItem.plant || admItem.plant || "";
 
             const missingList = Array.isArray(admItem.missingItems) && admItem.missingItems.length > 0
                 ? admItem.missingItems
@@ -1349,8 +1436,8 @@
                                 </label>
                                 <div>${escapeHtml(m.name || "-")}</div>
                                 <div style="text-align:center;"><span class="aging-pill">Kurang ${escapeHtml(String(qtyVal))}</span></div>
-                                <input type="date" class="edit-part-eta" data-idx="${i}" value="${escapeHtml(etaVal)}" ${cop ? "" : "disabled"} title="ETA / Kapan Ready">
-                                <input type="text" class="edit-part-sto" data-idx="${i}" value="${escapeHtml(stoVal)}" ${cop ? "" : "disabled"} placeholder="STO-..." title="STO Part">
+                                <input type="date" class="edit-part-eta" data-idx="${i}" value="${escapeHtml(etaVal)}" title="ETA / Estimasi">
+                                <input type="text" class="edit-part-sto" data-idx="${i}" value="${escapeHtml(stoVal)}" placeholder="STO-..." title="STO / Standar Order">
                             </div>
                         </div>
                     `;
@@ -1379,7 +1466,6 @@
 
         async function submitEditWo(event) {
             event.preventDefault();
-            if (!isCop()) { alert("Hanya COP / Atasan yang boleh menyimpan perubahan ETA/STO."); return; }
             const key = normalizeWoKey(document.getElementById("editWoKey").value);
             const spItem = deduplicatePartsByWo(cachedParts).find(p => normalizeWoKey(p.wo) === key) || {};
             const admItem = cachedPendingAdmList.find(x => normalizeWoKey(x.wo) === key) || {};
@@ -1414,11 +1500,8 @@
                 : [];
 
             let nextStatus = document.getElementById("editStatus").value;
-            if (remainingMissing.length === 0 && nextStatus === "ready") {
-                nextStatus = "ready";
-            } else if (remainingMissing.length > 0) {
-                nextStatus = "pending";
-            }
+            if (remainingMissing.length === 0 && nextStatus === "ready") nextStatus = "ready";
+            else if (remainingMissing.length > 0) nextStatus = "pending";
 
             const existingItems = Array.isArray(spItem.items) ? spItem.items.slice() : [];
             const newlyReadyItems = cbs.length > 0
@@ -1433,9 +1516,18 @@
             const etaList = remainingMissing.map(m => m.eta).filter(Boolean);
             const latestEta = etaList.length ? etaList.sort().slice(-1)[0] : "";
 
+            let pinToSend = getCopPin();
+            if (!pinToSend && (latestEta || globalStoVal || globalPlantVal)) {
+                const entered = prompt("Masukkan PIN COP untuk sinkronkan ETA/STO/PLANT ke MasterWO:");
+                if (entered && entered.trim()) {
+                    pinToSend = entered.trim();
+                    sessionStorage.setItem(COP_PIN_KEY, pinToSend);
+                }
+            }
+
             const payload = {
                 action: "update_wo",
-                copPin: getCopPin(),
+                copPin: pinToSend,
                 wo: key,
                 sjStatus: nextStatus,
                 location: document.getElementById("editLocation").value.trim(),
@@ -1458,26 +1550,20 @@
             });
 
             cachedPendingAdmList = cachedPendingAdmList
-                .map(x => {
-                    if (normalizeWoKey(x.wo) !== key) return x;
-                    return { ...x, status: nextStatus, sto: globalStoVal, plant: globalPlantVal, missingItems: remainingMissing };
-                })
+                .map(x => normalizeWoKey(x.wo) !== key ? x : { ...x, status: nextStatus, sto: globalStoVal, plant: globalPlantVal, missingItems: remainingMissing })
                 .filter(x => nextStatus !== "ready" || x.missingItems.length > 0);
 
-            cachedParts = cachedParts.map(p => {
-                if (normalizeWoKey(p.wo) !== key) return p;
-                return {
-                    ...p,
-                    sjStatus: nextStatus,
-                    location: payload.location,
-                    picAmbil: payload.picAmbil,
-                    tanggalAmbilWorkshop: payload.tanggalAmbilWorkshop,
-                    sto: globalStoVal,
-                    plant: globalPlantVal,
-                    eta: latestEta || p.eta,
-                    items: mergedItems,
-                    missingItems: remainingMissing
-                };
+            cachedParts = cachedParts.map(p => normalizeWoKey(p.wo) !== key ? p : {
+                ...p,
+                sjStatus: nextStatus,
+                location: payload.location,
+                picAmbil: payload.picAmbil,
+                tanggalAmbilWorkshop: payload.tanggalAmbilWorkshop,
+                sto: globalStoVal,
+                plant: globalPlantVal,
+                eta: latestEta || p.eta,
+                items: mergedItems,
+                missingItems: remainingMissing
             });
 
             closeEditWoModal();
@@ -1485,19 +1571,6 @@
             renderCardList(cachedParts);
             filterSpareparts();
             alert(`WO ${key} diperbarui menjadi ${nextStatus.toUpperCase()}.`);
-        }
-
-        async function openStoEtaView() {
-            if (!isCop()) {
-                const pin = prompt("Menu ini khusus COP / Atasan. Masukkan PIN COP:");
-                if (!pin || !pin.trim()) return;
-                sessionStorage.setItem(COP_PIN_KEY, pin.trim());
-                currentRole = "cop";
-                sessionStorage.setItem(COP_ROLE_KEY, "cop");
-                applyRolePermissions();
-            }
-            switchPage("stoEtaView", true);
-            await refreshStoEtaView();
         }
 
         async function refreshStoEtaView() {
@@ -1548,7 +1621,7 @@
                             <div>Item Part</div>
                             <div style="text-align:center;">Qty</div>
                             <div>ETA (Kol. V)</div>
-                            <div>STO (Kol. W)</div>
+                            <div>STO / Standar Order</div>
                         </div>
                     ` + miss.map((m, idx) => `
                         <div class="edit-part-check" style="margin-bottom:6px;">
@@ -1583,9 +1656,12 @@
         }
 
         async function saveStoEtaForWo(woKey) {
-            if (!isCop()) {
-                alert("Hanya COP / Atasan yang boleh menyimpan ETA & STO.");
-                return;
+            let pin = getCopPin();
+            if (!pin) {
+                const entered = prompt("Masukkan PIN COP / Atasan:");
+                if (!entered || !entered.trim()) return;
+                pin = entered.trim();
+                sessionStorage.setItem(COP_PIN_KEY, pin);
             }
             const key = normalizeWoKey(woKey);
             const safeId = key.replace(/[^A-Z0-9]/g, "_");
@@ -1624,7 +1700,7 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     action: "update_eta_sto",
-                    copPin: getCopPin(),
+                    copPin: pin,
                     wo: key,
                     missingItems: updatedMissing,
                     stoItems: stoItems,
@@ -1646,12 +1722,15 @@
             );
 
             updateStats(cachedParts);
-            alert(`ETA, STO & PLANT untuk WO ${key} berhasil disimpan.`);
+            alert(`ETA, STO & PLANT untuk WO ${key} dikirim ke server.`);
         }
 
         async function openPendingWarehouse() {
+            activeMenuMode = "adm";
             pendingAdmOnly = false;
             pendingWarehouseOnly = true;
+            document.getElementById("filterStatusView").value = "";
+            setDrawerActive("nav-searchView");
             switchPage("searchView", true);
             const parts = await fetchPartsFromCloud();
             updateStats(parts);
@@ -1659,8 +1738,11 @@
             filterSpareparts();
         }
         async function openPendingAdm() {
+            activeMenuMode = "adm";
             pendingWarehouseOnly = false;
             pendingAdmOnly = true;
+            document.getElementById("filterStatusView").value = "pending";
+            setDrawerActive("nav-searchView");
             switchPage("searchView", true);
             const parts = await fetchPartsFromCloud();
             updateStats(parts);
@@ -1726,6 +1808,8 @@
             alert("Berhasil menyimpan ke cloud.");
             document.getElementById("addPartForm").reset();
             resetChecklistForm();
+            activeMenuMode = "adm";
+            setDrawerActive("nav-searchView");
             switchPage("searchView");
             renderParts();
         }
@@ -1738,11 +1822,13 @@
         }
         function filterSpareparts() {
             const input = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+            const statusFilter = (document.getElementById("filterStatusView")?.value || "").toLowerCase();
             const typeFilter = (document.getElementById("filterTypeTransaksi").value || "").toLowerCase();
             const cards = document.getElementsByClassName("card");
             let visible = 0;
             for (let i = 0; i < cards.length; i++) {
                 const match = (!input || (cards[i].getAttribute("data-search") || "").includes(input))
+                    && (!statusFilter || (cards[i].getAttribute("data-status") || "") === statusFilter)
                     && (!typeFilter || (cards[i].getAttribute("data-type") || "") === typeFilter)
                     && (!pendingWarehouseOnly || cards[i].getAttribute("data-pending-wh") === "1");
                 cards[i].style.display = match ? "" : "none";
@@ -1761,6 +1847,10 @@
                 pendingWarehouseOnly = false;
                 pendingAdmOnly = false;
             }
+            if (pageId === "homeView") {
+                activeMenuMode = "home";
+                setDrawerActive("nav-homeView");
+            }
             document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
             document.getElementById(pageId).classList.add("active");
             window.scrollTo(0, 0);
@@ -1768,7 +1858,6 @@
         }
         setInterval(updateGreeting, 1000);
         updateGreeting();
-        applyRolePermissions();
         populateTypeTransaksiDropdowns();
         renderChecklistUI();
         renderParts();
